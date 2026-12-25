@@ -1,6 +1,7 @@
 # Underglass: feature map
 
-Status of all: not built yet (25 December). v1 = in the hand-in, later = after it.
+25 December: 1, 2, 3, 4, 5, 18, 21 and 29 are built and proven on a real machine (`live` workflow); the
+rest is not built. v1 = in the hand-in, later = after it.
 
 | # | Feature | What the user gets | When |
 |---|---|---|---|

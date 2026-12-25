@@ -3,6 +3,16 @@ use ug_session::{Session, Target};
 use super::Result;
 use crate::output;
 
+/// A record as `dmesg` prints it: a further line of one text is indented under
+/// the first, so that it cannot pass for a record of its own.
+fn shown(time_ns: u64, text: &str) -> String {
+    let seconds = time_ns / 1_000_000_000;
+    let micros = time_ns / 1_000 % 1_000_000;
+    let stamp = format!("[{seconds:5}.{micros:06}] ");
+    let below = format!("\n{:1$}", "", stamp.len());
+    stamp + &output::printable(text).replace('\n', &below)
+}
+
 pub fn run(session: &Session, target: &str, last: Option<usize>, json: bool) -> Result {
     let kernel = session.kernel(&Target::parse(target))?;
     let mut log = ug_kernel::read_log(&kernel)?;
@@ -13,11 +23,7 @@ pub fn run(session: &Session, target: &str, last: Option<usize>, json: bool) -> 
         return output::json(&log);
     }
     for record in &log.records {
-        let seconds = record.time_ns / 1_000_000_000;
-        let micros = record.time_ns / 1_000 % 1_000_000;
-        // One record, one line: a text with line ends must not fake records.
-        let text = output::printable(&record.text).replace('\n', "\\n");
-        output::line(&format!("[{seconds:5}.{micros:06}] {text}"))?;
+        output::line(&shown(record.time_ns, &record.text))?;
     }
     if log.skipped > 0 {
         eprintln!(
@@ -26,4 +32,18 @@ pub fn run(session: &Session, target: &str, last: Option<usize>, json: bool) -> 
         );
     }
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::shown;
+
+    #[test]
+    fn a_text_of_two_lines_cannot_make_a_second_record() {
+        let two = shown(450_979_000, "first\n[    9.000000] not a record");
+        assert_eq!(
+            two,
+            "[    0.450979] first\n               [    9.000000] not a record"
+        );
+    }
 }

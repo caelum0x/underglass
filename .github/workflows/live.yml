@@ -3,7 +3,7 @@ on:
   workflow_dispatch: {}
   push:
     branches: [core]
-    paths: ["proof/**", ".github/workflows/live.yml"]
+    paths: ["crates/**", "profiles/**", "proof/**", "host/**", ".github/workflows/live.yml"]
 permissions: { contents: read }
 jobs:
   core:
