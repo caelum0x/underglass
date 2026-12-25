@@ -23,7 +23,7 @@ headers=(
     fs/mount.h fs/proc/internal.h kernel/module/internal.h kernel/printk/printk_ringbuffer.h
     kernel/sched/sched.h mm/slab.h
     # Disks and their requests in flight, the namespaces, vsock sockets.
-    linux/blkdev.h linux/blk-mq.h block/blk.h linux/ipc_namespace.h linux/time_namespace.h net/af_vsock.h
+    linux/blkdev.h linux/blk-mq.h block/blk.h linux/ipc_namespace.h linux/time_namespace.h net/af_vsock.h linux/fs_struct.h
 )
 
 # $@: the headers to include.
