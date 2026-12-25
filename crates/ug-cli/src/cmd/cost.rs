@@ -14,7 +14,7 @@ pub use linux::run;
 #[cfg(target_os = "linux")]
 mod linux {
     use std::sync::Arc;
-    use std::time::Instant;
+    use std::time::{Duration, Instant};
 
     use serde::Serialize;
     use ug_mem::virtax::{RegionSource, regions};
@@ -40,57 +40,63 @@ mod linux {
         wrong_pages: u64,
     }
 
-    fn whole(memory: &dyn GuestPhys) -> std::result::Result<Vec<u8>, MemError> {
-        let size = memory.size();
-        let mut bytes = vec![0; size as usize];
-        for (index, chunk) in bytes.chunks_mut(AT_ONCE as usize).enumerate() {
-            match memory.read(index as u64 * AT_ONCE, chunk) {
-                // The hole below 4 GiB of a large machine.
-                Ok(()) | Err(MemError::OutOfRange { .. }) => {}
-                Err(other) => return Err(other),
-            }
+    /// One chunk as `memory` shows it; the hole below 4 GiB stays zeros.
+    fn chunk(
+        memory: &dyn GuestPhys,
+        at: u64,
+        into: &mut [u8],
+        spent: &mut Duration,
+    ) -> std::result::Result<(), MemError> {
+        let began = Instant::now();
+        into.fill(0);
+        let read = memory.read(at, into);
+        *spent += began.elapsed();
+        match read {
+            Err(MemError::OutOfRange { .. }) => Ok(()),
+            other => other,
         }
-        Ok(bytes)
     }
 
+    /// Reads the machine through the view and directly, a chunk at a time, so
+    /// that a machine of any size is measured in a few megabytes.
     fn measure(
         control: &Arc<ug_abi::Control>,
         region: &Region,
         parent: &Arc<Parent>,
     ) -> std::result::Result<Cost, MemError> {
         let source = RegionSource::open(control.clone(), region)?;
-        let began = Instant::now();
         let view = Memory::new(ForkSource::new(source, parent.clone())?);
-        let seen = whole(&view)?;
-        view.refresh()?;
-        let view_milliseconds = began.elapsed().as_secs_f64() * 1000.0;
-
         let direct = Memory::new(RegionSource::open(control.clone(), region)?);
-        let began = Instant::now();
-        let truth = whole(&direct)?;
-        let direct_milliseconds = began.elapsed().as_secs_f64() * 1000.0;
-        let own = RunSet::new(direct.written()?);
-
-        let (mut changed, mut wrong) = (0, 0);
-        let pages = seen.chunks(PAGE as usize).zip(truth.chunks(PAGE as usize));
-        for (index, (a, b)) in pages.enumerate() {
-            if a != b {
-                if own.contains(index as u64 * PAGE) {
-                    changed += 1;
-                } else {
-                    wrong += 1;
+        let size = view.size();
+        let mut seen = vec![0; AT_ONCE as usize];
+        let mut truth = vec![0; AT_ONCE as usize];
+        let (mut view_time, mut direct_time) = (Duration::ZERO, Duration::ZERO);
+        let mut differing = Vec::new();
+        for at in (0..size).step_by(AT_ONCE as usize) {
+            let take = AT_ONCE.min(size - at) as usize;
+            chunk(&view, at, &mut seen[..take], &mut view_time)?;
+            chunk(&direct, at, &mut truth[..take], &mut direct_time)?;
+            let pages = seen[..take].chunks(PAGE as usize);
+            let pages = pages.zip(truth[..take].chunks(PAGE as usize));
+            for (index, (a, b)) in pages.enumerate() {
+                if a != b {
+                    differing.push(at + index as u64 * PAGE);
                 }
             }
         }
+        view.refresh()?;
+        // Asked after both reads: a page written meanwhile is in it.
+        let own = RunSet::new(direct.written()?);
+        let changed = differing.iter().filter(|page| own.contains(**page)).count() as u64;
         Ok(Cost {
             machine: region.machine().to_owned(),
             memory_bytes: region.size,
             own_bytes: own.bytes(),
             from_machine_bytes: view.source().fork_bytes(),
-            view_milliseconds,
-            direct_milliseconds,
+            view_milliseconds: view_time.as_secs_f64() * 1000.0,
+            direct_milliseconds: direct_time.as_secs_f64() * 1000.0,
             changed_pages: changed,
-            wrong_pages: wrong,
+            wrong_pages: differing.len() as u64 - changed,
         })
     }
 

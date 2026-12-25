@@ -17,7 +17,7 @@ headers=(
     linux/nsproxy.h linux/utsname.h linux/cred.h linux/cgroup.h linux/percpu.h linux/vmalloc.h
     linux/dev_printk.h linux/printk.h linux/tty.h linux/serial_core.h linux/serial_8250.h linux/virtio_console.h
     linux/bpf.h linux/filter.h linux/jump_label.h linux/static_call.h linux/static_call_types.h linux/ftrace.h
-    linux/kprobes.h linux/perf_event.h linux/interrupt.h linux/irqdesc.h linux/syscalls.h linux/security.h
+    linux/kprobes.h linux/perf_event.h linux/interrupt.h linux/irq.h linux/irqdesc.h linux/syscalls.h linux/security.h
     linux/lsm_hooks.h linux/netfilter.h linux/netdevice.h linux/net.h linux/un.h net/sock.h net/inet_sock.h
     net/af_unix.h net/tcp.h net/net_namespace.h asm/desc.h asm/pgtable.h asm/alternative.h asm/text-patching.h
     fs/mount.h fs/proc/internal.h kernel/module/internal.h kernel/printk/printk_ringbuffer.h

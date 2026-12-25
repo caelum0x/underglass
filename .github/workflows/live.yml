@@ -1,0 +1,19 @@
+name: live
+on:
+  workflow_dispatch: {}
+  push:
+    branches: [core]
+    paths: ["proof/**", ".github/workflows/live.yml"]
+permissions: { contents: read }
+jobs:
+  core:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: cargo build --quiet --release
+      - run: cargo test --quiet --release
+      - run: bash host/up.sh
+      - run: bash proof/core.sh target/release/underglass
+      - if: always()
+        run: sudo journalctl --no-pager -n 40 -u 'virtax-*' | cut -c1-220 || true
