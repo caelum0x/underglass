@@ -414,6 +414,7 @@ dependencies = [
  "ug-daemon",
  "ug-kernel",
  "ug-mem",
+ "ug-objects",
  "ug-profile",
  "ug-session",
 ]
@@ -432,6 +433,7 @@ dependencies = [
  "ug-abi",
  "ug-kernel",
  "ug-mem",
+ "ug-objects",
  "ug-session",
 ]
 

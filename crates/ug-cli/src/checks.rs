@@ -4,7 +4,8 @@
 use ug_kernel::Check;
 
 pub fn all() -> Vec<Box<dyn Check>> {
-    Vec::new()
+    // Hidden processes, hidden modules and code nobody owns.
+    ug_objects::checks()
 }
 
 pub fn names() -> Vec<String> {

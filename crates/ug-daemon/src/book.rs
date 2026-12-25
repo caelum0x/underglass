@@ -169,7 +169,8 @@ impl Book {
             let born = dated.then(|| stamp(&one.own)).flatten();
             let back = self.machines.get(&one.key).is_none_or(|m| !m.present());
             let machine = self.machines.entry(one.key.clone()).or_default();
-            let captured = !back && machine.own != one.own;
+            // A dump written again has another name too, and was not captured.
+            let captured = dated && !back && machine.own != one.own;
             if back {
                 machine.came_ms = now_ms;
                 machine.gone_ms = None;
@@ -177,7 +178,7 @@ impl Book {
                 // Its memory is another one until a look says it is the same.
                 machine.looked.at_ms = None;
             }
-            machine.captured |= captured && dated;
+            machine.captured |= captured;
             machine.machine.clone_from(&one.machine);
             machine.own.clone_from(&one.own);
             machine.size = one.size;

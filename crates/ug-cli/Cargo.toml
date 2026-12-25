@@ -23,5 +23,6 @@ ug-abi.workspace = true
 ug-daemon = { path = "../ug-daemon" }
 ug-kernel.workspace = true
 ug-mem.workspace = true
+ug-objects = { path = "../ug-objects" }
 ug-profile.workspace = true
 ug-session.workspace = true

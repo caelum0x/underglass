@@ -24,3 +24,4 @@ seccompiler = "0.5"
 
 [dev-dependencies]
 ug-session.workspace = true
+ug-objects = { path = "../ug-objects" }

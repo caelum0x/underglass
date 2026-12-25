@@ -44,9 +44,15 @@ pub fn due(
     if age_s >= scan.max_interval_s {
         return Some(Why::Stale);
     }
-    // A machine that cannot be read is not tried in a hot loop.
-    if looked.failed_in_a_row > 1 || age_s < scan.min_interval_s {
+    if age_s < scan.min_interval_s {
         return None;
+    }
+    // One failure is tried again soon: a fork is listed while its memory is
+    // still being laid. A machine that fails twice waits, not to spin on it.
+    match looked.failed_in_a_row {
+        0 => {}
+        1 => return Some(Why::Stale),
+        _ => return None,
     }
     if looked.own != seen.own {
         return Some(Why::LayerChanged);
@@ -83,5 +89,11 @@ mod tests {
         assert_eq!(ask(30, 1000), None, "nothing new written");
         assert!(matches!(ask(30, 2000), Some(Why::Wrote(_))));
         assert_eq!(ask(120, 1000), Some(Why::Stale));
+        let failed = |times| Looked {
+            failed_in_a_row: times,
+            ..looked.clone()
+        };
+        let again = |times| due(&failed(times), &seen(1000), 30_000, &scan, false);
+        assert_eq!((again(1), again(2)), (Some(Why::Stale), None));
     }
 }

@@ -28,7 +28,7 @@ until_() {
 }
 inside() { timeout 90 vx machine exec "$@"; }
 ug() { timeout 120 sudo /usr/local/bin/underglass "$@"; }
-# What the daemon knows now; `top --once` exits 4 while nothing is checked.
+# What the daemon knows now; `top --once` exits 4 while a machine is not yet looked at.
 fleet() { ug --json top --once >fleet.json; [ -s fleet.json ]; }
 on_fleet() { fleet && jq -e "$@" fleet.json >/dev/null; }
 events() { ug --json watch --all --for 1 >events.jsonl; [ -s events.jsonl ]; }
@@ -88,6 +88,12 @@ all_forks_from_source() {
 }
 check "the forks are found, in the source's family, under the source" until_ 60 all_forks_from_source
 check "the capture was told" test "$(count ".event == \"captured\" and .machine == \"$M\"")" -ge 1
+ug scan >scan.txt
+status=$?
+head -n 12 scan.txt
+check "five live machines, every check run on each, nothing found: exit 0" test "$status" -eq 0
+check "and each was checked whole" \
+    on_fleet '[.machines[] | select(.last.complete and .findings == 0 and (.last.checks | length) == 3)] | length == 5' 
 ug top --once
 ug show "$F1"
 
@@ -105,9 +111,7 @@ echo "pages written: f1 $(row "$F1" .written_pages), f3 $(row "$F3" .written_pag
 say "a kernel's own trouble is told, a program's claim of it is not"
 inside "$F2" -- sh -c 'echo "Out of memory: Killed process 1 (forged)" >/dev/kmsg; echo 2 >/proc/sys/kernel/tainted'
 ug scan "$F2" >scan.txt
-status=$?
 cat scan.txt
-check "a scan with no detection check never exits as clean" test "$status" -eq 4
 inside "$N" -- sh -c 'tail /dev/zero >/dev/null 2>&1; true'
 ug scan "$N" "$F2" >scan.txt
 tail -n 8 scan.txt
@@ -134,6 +138,7 @@ ug scan >/dev/null
 events
 jq -r '"\(.seq) \(.event) \(.machine) \(.notice.signal // "")"' events.jsonl
 check "each machine came once" test "$(count '.event == "came"')" -eq 5
+check "no clean machine was ever accused" test "$(count '.event == "found"')" -eq 0
 check "nothing is told a second time" test "$(count '.event == "notice"')" -eq 2
 check "the numbers go on where they were" test "$(jq -s 'map(.seq) | (. == (unique)) and length >= '"$told" events.jsonl)" = true
 check "lineage is kept" all_forks_from_source
@@ -144,6 +149,26 @@ gone() { [ "$(count ".event == \"went\" and .machine == \"$F3\"")" -eq 1 ]; }
 check "the daemon says it went" until_ 30 gone
 check "and lists it no more" on_fleet --arg c "$F3" 'all(.machines[]; .machine != $c)'
 
+say "a fleet of forks"
+for n in 4 5 6 7 8 9 10 11; do
+    disk=$(vx disk copy "$(vx point get "$P" --json | jq -r '.disks[]|select(.name=="boot")|.disk')" --json | jq -r .id)
+    vx machine create "$disk" --point "$P" --name "f$n" --net eth0="$net" --wait --json >/dev/null || echo "fork $n was not made"
+done
+sleep 5
+began=$(date +%s%N)
+ug --json scan >pass.json
+status=$?
+ended=$(date +%s%N)
+jq -r '"\(length) machines, \(map(.size) | add / 1073741824) GiB of memory: one pass read \(map(.last.bytes_read) | add / 1048576 | floor) MiB, the slowest machine took \(map(.last.millis) | max | floor) ms"' pass.json
+echo "the whole pass, asked and answered: $(((ended - began) / 1000000)) ms"
+check "a pass over the whole fleet finds nothing and checks everything" test "$status" -eq 0
+check "with at least twelve machines in it" test "$(jq length pass.json)" -ge 12
+ug top --once
+
+say "the programs installed beside it"
+ug ps "$F1" | head -n 8
+check "underglass ps reads a fork through the installed program" sh -c 'sudo /usr/local/bin/underglass ps '"$F1"' | grep -q sleep'
+
 say "the commands it prints to put a machine aside are right"
 ug quarantine "$F1" | tee quarantine.txt
 while read -r line; do
@@ -151,9 +176,14 @@ while read -r line; do
     # shellcheck disable=SC2086
     timeout 90 $line >/dev/null || failed+=("quarantine command: $line")
 done < <(grep '^vx ' quarantine.txt)
-vx machine get "$F1" --json >quarantined.json
-jq -c '{labels, phase, status}' quarantined.json
-check "the machine is labelled and paused" sh -c 'grep -q quarantine quarantined.json && grep -qi paused quarantined.json'
+quarantined() {
+    vx machine get "$F1" --json >quarantined.json &&
+        jq -e '.phase == "paused" and .labels.underglass == "quarantine"' quarantined.json >/dev/null
+}
+check "the machine is paused and labelled" until_ 30 quarantined
+jq -c '{phase, wanted, labels}' quarantined.json
+check "the evidence point is there" sh -c 'vx point list --json | grep -q evidence-'
+check "and a paused machine is still read" ug show "$F1"
 
 say "numbers"
 ug metrics >metrics.txt
@@ -165,6 +195,8 @@ ps -o rss=,time= -p "$(systemctl show -p MainPID --value underglass)" | awk '{pr
 sudo journalctl -u underglass --no-pager -o cat | grep -vi "started\|stopp\|signal" | sort | uniq -c | head -20
 ug show nosuchmachine >/dev/null 2>&1
 check "an unknown machine exits 3" test "$?" -eq 3
+events
+jq -r 'select(.event == "scan-failed" or .event == "found") | "\(.event) \(.machine) \(.error // .finding.subject)"' events.jsonl
 
 say "uninstall"
 sudo /usr/local/bin/underglass uninstall --purge
@@ -174,7 +206,7 @@ check "the service no longer runs" sh -c '! systemctl is-active --quiet undergla
 
 say "what it came to"
 if [ "${#failed[@]}" -eq 0 ]; then
-    echo "PROVEN: install, sandbox, discovery, families, forks, scheduling, notices, restart, kill, gone, quarantine, metrics, uninstall"
+    echo "PROVEN: install, sandbox, discovery, families, forks, three checks on a live fleet, scheduling, notices, restart, kill, gone, quarantine, metrics, uninstall"
 else
     printf 'NOT PROVEN: %s\n' "${failed[@]}"
     exit 1
