@@ -1,0 +1,20 @@
+name: daemon
+on:
+  workflow_dispatch: {}
+  push:
+    branches: [daemon]
+    paths: ["crates/**", "packaging/**", "proof/daemon.sh", "host/**", ".github/workflows/daemon.yml"]
+permissions: { contents: read }
+concurrency: { group: daemon, cancel-in-progress: true }
+jobs:
+  fleet:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: cargo build --quiet --release
+      - run: cargo test --quiet --release
+      - run: bash host/up.sh
+      - run: bash proof/daemon.sh target/release/underglass
+      - if: always()
+        run: sudo journalctl --no-pager -n 40 -u underglass | cut -c1-220 || true

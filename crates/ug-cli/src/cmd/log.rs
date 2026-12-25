@@ -1,6 +1,6 @@
 use ug_session::{Session, Target};
 
-use super::Result;
+use super::{Exit, Result};
 use crate::output;
 
 /// A record as `dmesg` prints it: a further line of one text is indented under
@@ -31,7 +31,7 @@ pub fn run(session: &Session, target: &str, last: Option<usize>, json: bool) -> 
             log.skipped
         );
     }
-    Ok(())
+    Ok(Exit::Clean)
 }
 
 #[cfg(test)]

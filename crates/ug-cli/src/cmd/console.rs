@@ -1,6 +1,6 @@
 use ug_session::{Session, Target};
 
-use super::Result;
+use super::{Exit, Result};
 use crate::output;
 
 pub fn run(session: &Session, target: &str, json: bool) -> Result {
@@ -19,5 +19,5 @@ pub fn run(session: &Session, target: &str, json: bool) -> Result {
         eprintln!("== {}", port.name);
         output::line(output::printable(&port.text).trim_end())?;
     }
-    Ok(())
+    Ok(Exit::Clean)
 }

@@ -21,6 +21,7 @@ mod linux {
     use ug_mem::{ForkSource, GuestPhys, MemError, Memory, PAGE, Parent, Region, RunSet, pick};
 
     use super::Result;
+    use crate::cmd::Exit;
     use crate::output;
 
     const AT_ONCE: u64 = 4 << 20;
@@ -135,6 +136,6 @@ mod linux {
         if costs.iter().any(|c| c.wrong_pages > 0) {
             return Err("these machines do not share the parent they were taken to share".into());
         }
-        Ok(())
+        Ok(Exit::Clean)
     }
 }

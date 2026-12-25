@@ -5,6 +5,8 @@ use std::io::{self, Write};
 
 use serde::Serialize;
 
+use super::cmd::Exit;
+
 /// The bytes a colour sequence (`ESC [ … m`) takes at the start of `text`.
 fn colour(text: &str) -> Option<usize> {
     let body = text.strip_prefix("\x1b[")?;
@@ -36,14 +38,17 @@ pub fn json(value: &impl Serialize) -> super::cmd::Result {
     let mut out = io::stdout().lock();
     serde_json::to_writer_pretty(&mut out, value)?;
     writeln!(out)?;
-    Ok(())
+    Ok(Exit::Clean)
 }
 
 /// A line to standard output; a reader that went away ends the program quietly.
 pub fn line(text: &str) -> super::cmd::Result {
     match writeln!(io::stdout().lock(), "{text}") {
         Err(error) if error.kind() == io::ErrorKind::BrokenPipe => std::process::exit(0),
-        other => Ok(other?),
+        other => {
+            other?;
+            Ok(Exit::Clean)
+        }
     }
 }
 
@@ -56,8 +61,13 @@ pub fn bytes(bytes: u64) -> String {
     }
 }
 
-/// Columns as wide as their widest entry.
-pub fn table(header: &[&str], rows: &[Vec<String>]) -> super::cmd::Result {
+/// `text` for one cell of a table: no line end and no tab of a guest's.
+pub fn cell(text: &str) -> String {
+    printable(text).replace(['\n', '\t'], " ")
+}
+
+/// The header and the rows, columns as wide as their widest entry.
+pub fn columns(header: &[&str], rows: &[Vec<String>]) -> Vec<String> {
     let width = |column: usize| {
         let cells = rows.iter().filter_map(|row| row.get(column));
         cells
@@ -73,10 +83,19 @@ pub fn table(header: &[&str], rows: &[Vec<String>]) -> super::cmd::Result {
             .zip(&widths)
             .map(|(cell, width)| format!("{cell:<width$}"))
             .collect();
-        line(padded.join("  ").trim_end())
+        padded.join("  ").trim_end().to_owned()
     };
-    row(&header.iter().map(|h| (*h).to_owned()).collect::<Vec<_>>())?;
-    rows.iter().try_for_each(|cells| row(cells))
+    let head: Vec<String> = header.iter().map(|h| (*h).to_owned()).collect();
+    std::iter::once(row(&head))
+        .chain(rows.iter().map(|cells| row(cells)))
+        .collect()
+}
+
+pub fn table(header: &[&str], rows: &[Vec<String>]) -> super::cmd::Result {
+    for row in columns(header, rows) {
+        line(&row)?;
+    }
+    Ok(Exit::Clean)
 }
 
 #[cfg(test)]
