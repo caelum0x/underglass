@@ -15,5 +15,15 @@ jobs:
       - run: cargo test --quiet --release
       - run: bash host/up.sh
       - run: bash proof/core.sh target/release/underglass
+      # A real machine's memory for work without virtax: a throw-away test machine, no secrets of ours.
+      - if: always()
+        run: f=$(ls "$HOME"/proof.*/machine.mem 2>/dev/null | head -1); [ -z "$f" ] || { sudo cp --sparse=always "$f" "$RUNNER_TEMP/machine.mem" && sudo chown "$USER" "$RUNNER_TEMP/machine.mem" && zstd -q --sparse -f "$RUNNER_TEMP/machine.mem" -o "$RUNNER_TEMP/machine.mem.zst"; ls -l "$RUNNER_TEMP"/machine.mem*; }
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dump
+          path: ${{ runner.temp }}/machine.mem.zst
+          retention-days: 10
+          compression-level: 0
       - if: always()
         run: sudo journalctl --no-pager -n 40 -u 'virtax-*' | cut -c1-220 || true

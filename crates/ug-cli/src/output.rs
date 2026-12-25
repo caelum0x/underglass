@@ -5,15 +5,29 @@ use std::io::{self, Write};
 
 use serde::Serialize;
 
-/// `text` with every control character but the line end and the tab made visible.
+/// The bytes a colour sequence (`ESC [ … m`) takes at the start of `text`.
+fn colour(text: &str) -> Option<usize> {
+    let body = text.strip_prefix("\x1b[")?;
+    let end = body.find(|c: char| !c.is_ascii_digit() && c != ';')?;
+    (body.as_bytes()[end] == b'm').then_some(2 + end + 1)
+}
+
+/// `text` with colours taken out and every other control character, but the
+/// line end and the tab, made visible.
 pub fn printable(text: &str) -> String {
     let mut out = String::with_capacity(text.len());
-    for c in text.chars() {
+    let mut rest = text;
+    while let Some(c) = rest.chars().next() {
+        if let Some(length) = colour(rest) {
+            rest = &rest[length..];
+            continue;
+        }
         match c {
             '\n' | '\t' => out.push(c),
             c if c.is_control() => out.push_str(&format!("\\x{:02x}", u32::from(c))),
             c => out.push(c),
         }
+        rest = &rest[c.len_utf8()..];
     }
     out
 }
@@ -73,5 +87,7 @@ mod tests {
     fn a_guest_cannot_write_to_the_reader_s_terminal() {
         assert_eq!(printable("a\x1b[2J\x07\tb\n"), "a\\x1b[2J\\x07\tb\n");
         assert_eq!(printable("\u{9b}31m"), "\\x9b31m");
+        assert_eq!(printable("\x1b[2m\x1b[32;1m INFO\x1b[0m"), " INFO");
+        assert_eq!(printable("\x1b]0;title\x07"), "\\x1b]0;title\\x07");
     }
 }

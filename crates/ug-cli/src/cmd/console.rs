@@ -16,7 +16,7 @@ pub fn run(session: &Session, target: &str, json: bool) -> Result {
         if port.text.is_empty() {
             continue;
         }
-        eprintln!("== {} ({} bytes written)", port.name, port.written);
+        eprintln!("== {}", port.name);
         output::line(output::printable(&port.text).trim_end())?;
     }
     Ok(())
