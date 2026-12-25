@@ -1,5 +1,6 @@
 name: objects
 on:
+  workflow_dispatch: {}
   push:
     branches: [objects]
     paths: ["crates/ug-objects/**", "proof/objects.sh", "proof/objects/**", ".github/workflows/objects.yml"]
