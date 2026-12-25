@@ -47,6 +47,10 @@ fn who(process: &Process) -> Result {
             d.task.letter()
         ),
         format!("parent        {}", p.parent),
+        format!(
+            "in namespace  pid {}, parent {}",
+            d.namespace_pid, d.namespace_parent
+        ),
         format!("uid           {:?}", d.credentials.uid),
         format!("gid           {:?}", d.credentials.gid),
         format!("capabilities  {:016x}", d.credentials.capabilities),

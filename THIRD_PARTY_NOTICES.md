@@ -30,7 +30,8 @@ learn how a machine is laid out, not copied.
 ## Linux kernel
 
 No kernel code is in this repository. The layouts of the symbol tables, the printk ring and the serial
-transmit ring are read the way the kernel's sources describe them (Linux 6.18.66, GPL-2.0). The profile in
+transmit ring, the ORC unwind tables, maple trees, slabs, mount paths and the lists of modules, BPF
+programs and requests are read the way the kernel's sources describe them (Linux 6.18.66, GPL-2.0). The profile in
 `profiles/` holds names, addresses and structure offsets of the guest kernel virtax publishes.
 
 ## Rust crates, used unmodified as dependencies

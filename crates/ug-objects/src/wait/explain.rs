@@ -27,6 +27,8 @@ const SHOWN: usize = 24;
 #[derive(Debug, Clone, Serialize)]
 pub struct Waiting {
     pub pid: u32,
+    /// The process this thread belongs to.
+    pub tgid: u32,
     pub command: String,
     pub state: char,
     pub cause: Cause,
@@ -77,6 +79,7 @@ fn waiting(kernel: &Kernel, unwinder: &Unwinder<'_>, task: &Task, now: f64) -> W
         .map(|ns| (now - ns as f64 / 1e9).max(0.0));
     Waiting {
         pid: task.process.pid,
+        tgid: task.process.tgid,
         command: task.process.command.clone(),
         state: task.letter(),
         cause,
@@ -168,7 +171,13 @@ fn answer(
             ));
         }
     }
-    if let Some(init) = init {
+    let init_stuck = blocked.iter().find(|w| w.tgid == 1 && w.pid != 1);
+    if let Some(thread) = init_stuck {
+        said.push(format!(
+            "Its init (pid 1) is stuck in it: its thread {} ({}) waits for {}.",
+            thread.command, thread.pid, thread.waits_for,
+        ));
+    } else if let Some(init) = init {
         let how = match init.state {
             'D' => "is blocked and waits for",
             'R' => "runs or is ready to; it waits for",

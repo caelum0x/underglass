@@ -15,7 +15,8 @@ use super::path::{self, Root};
 const READ: u64 = 0x1;
 const WRITE: u64 = 0x2;
 const EXEC: u64 = 0x4;
-const SHARED: u64 = 0x8;
+/// `VM_MAYSHARE`: what `/proc` shows as `s`, a read-only shared file among them.
+const SHARED: u64 = 0x80;
 
 /// Ranges one process has: `vm.max_map_count` is 65530.
 const MOST: usize = 1 << 17;
