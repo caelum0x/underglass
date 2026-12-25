@@ -1,0 +1,92 @@
+# one process of the machine as it was; underglass run on a memory dump kept by
+# https://github.com/caelum0x/underglass/actions/runs/51728223883
+
+$ underglass proc machine.mem 67
+process       perl (pid 67, 1 threads, state S)
+parent        62
+in namespace  pid 5, parent 1
+uid           [0, 0, 0, 0]
+gid           [0, 0, 0, 0]
+capabilities  000001ffffffffff
+started       0.8 s after boot
+command line  perl /root/listen.pl
+executable    /usr/bin/perl
+directory     /root
+cgroup        /
+namespaces    cgroup 4026531835, ipc 4026531839, mnt 4026532217, net 4026531833, pid 4026532216, time 4026531834, user 4026531837, uts 4026531838
+
+open files
+    0 /dev/null
+    1 /dev/null
+    2 /dev/null
+    3 socket:[490]  inet stream listen  0.0.0.0:7777 -> -
+    4 socket:[491]  unix stream listen  /tmp/ug.sock -> -
+    5 /root/ug-open (deleted)
+
+mapped memory
+  558449160000-5584491a4000 r--p 00000000  /usr/bin/perl
+  5584491a4000-558449352000 r-xp 00044000  /usr/bin/perl
+  558449352000-55844950e000 r--p 001f2000  /usr/bin/perl
+  55844950e000-55844951e000 r--p 003ae000  /usr/bin/perl
+  55844951e000-558449521000 rw-p 003be000  /usr/bin/perl
+  558449521000-558449527000 rw-p 00000000  
+  55844b3d4000-55844b560000 rw-p 00000000  [heap]
+  7fb65b05d000-7fb65b060000 r--p 00000000  /usr/lib/x86_64-linux-gnu/perl-base/auto/Socket/Socket.so
+  7fb65b060000-7fb65b064000 r-xp 00003000  /usr/lib/x86_64-linux-gnu/perl-base/auto/Socket/Socket.so
+  7fb65b064000-7fb65b066000 r--p 00007000  /usr/lib/x86_64-linux-gnu/perl-base/auto/Socket/Socket.so
+  7fb65b066000-7fb65b068000 r--p 00009000  /usr/lib/x86_64-linux-gnu/perl-base/auto/Socket/Socket.so
+  7fb65b068000-7fb65b069000 rw-p 0000b000  /usr/lib/x86_64-linux-gnu/perl-base/auto/Socket/Socket.so
+  7fb65b069000-7fb65b0c3000 r--p 00000000  /usr/lib/locale/C.utf8/LC_CTYPE
+  7fb65b0c3000-7fb65b0c4000 r--p 00000000  /usr/lib/locale/C.utf8/LC_NUMERIC
+  7fb65b0c4000-7fb65b0c5000 r--p 00000000  /usr/lib/locale/C.utf8/LC_TIME
+  7fb65b0c5000-7fb65b0c6000 r--p 00000000  /usr/lib/locale/C.utf8/LC_COLLATE
+  7fb65b0c6000-7fb65b0c7000 r--p 00000000  /usr/lib/locale/C.utf8/LC_MONETARY
+  7fb65b0c7000-7fb65b0c8000 r--p 00000000  /usr/lib/locale/C.utf8/LC_MESSAGES/SYS_LC_MESSAGES
+  7fb65b0c8000-7fb65b0c9000 r--p 00000000  /usr/lib/locale/C.utf8/LC_PAPER
+  7fb65b0c9000-7fb65b0ca000 r--p 00000000  /usr/lib/locale/C.utf8/LC_NAME
+  7fb65b0ca000-7fb65b0cb000 r--p 00000000  /usr/lib/locale/C.utf8/LC_ADDRESS
+  7fb65b0cb000-7fb65b0cc000 r--p 00000000  /usr/lib/locale/C.utf8/LC_TELEPHONE
+  7fb65b0cc000-7fb65b0cd000 r--p 00000000  /usr/lib/locale/C.utf8/LC_MEASUREMENT
+  7fb65b0cd000-7fb65b0d4000 r--s 00000000  /usr/lib/x86_64-linux-gnu/gconv/gconv-modules.cache
+  7fb65b0d4000-7fb65b0d6000 rw-p 00000000  
+  7fb65b0d6000-7fb65b0d8000 r--p 00000000  /usr/lib/x86_64-linux-gnu/libcrypt.so.1.1.0
+  7fb65b0d8000-7fb65b0ee000 r-xp 00002000  /usr/lib/x86_64-linux-gnu/libcrypt.so.1.1.0
+  7fb65b0ee000-7fb65b108000 r--p 00018000  /usr/lib/x86_64-linux-gnu/libcrypt.so.1.1.0
+  7fb65b108000-7fb65b109000 r--p 00031000  /usr/lib/x86_64-linux-gnu/libcrypt.so.1.1.0
+  7fb65b109000-7fb65b10a000 rw-p 00032000  /usr/lib/x86_64-linux-gnu/libcrypt.so.1.1.0
+  7fb65b10a000-7fb65b112000 rw-p 00000000  
+  7fb65b112000-7fb65b13a000 r--p 00000000  /usr/lib/x86_64-linux-gnu/libc.so.6
+  7fb65b13a000-7fb65b29d000 r-xp 00028000  /usr/lib/x86_64-linux-gnu/libc.so.6
+  7fb65b29d000-7fb65b2f3000 r--p 0018b000  /usr/lib/x86_64-linux-gnu/libc.so.6
+  7fb65b2f3000-7fb65b2f7000 r--p 001e0000  /usr/lib/x86_64-linux-gnu/libc.so.6
+  7fb65b2f7000-7fb65b2f9000 rw-p 001e4000  /usr/lib/x86_64-linux-gnu/libc.so.6
+  7fb65b2f9000-7fb65b306000 rw-p 00000000  
+  7fb65b306000-7fb65b317000 r--p 00000000  /usr/lib/x86_64-linux-gnu/libm.so.6
+  7fb65b317000-7fb65b394000 r-xp 00011000  /usr/lib/x86_64-linux-gnu/libm.so.6
+  7fb65b394000-7fb65b3f4000 r--p 0008e000  /usr/lib/x86_64-linux-gnu/libm.so.6
+  7fb65b3f4000-7fb65b3f5000 r--p 000ed000  /usr/lib/x86_64-linux-gnu/libm.so.6
+  7fb65b3f5000-7fb65b3f6000 rw-p 000ee000  /usr/lib/x86_64-linux-gnu/libm.so.6
+  7fb65b3f6000-7fb65b3f7000 r--p 00000000  /usr/lib/locale/C.utf8/LC_IDENTIFICATION
+  7fb65b3f7000-7fb65b3f9000 rw-p 00000000  
+  7fb65b3f9000-7fb65b3fd000 r--p 00000000  [vvar]
+  7fb65b3fd000-7fb65b3ff000 r--p 00000000  [vvar_vclock]
+  7fb65b3ff000-7fb65b401000 r-xp 00000000  [vdso]
+  7fb65b401000-7fb65b402000 r--p 00000000  /usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2
+  7fb65b402000-7fb65b42a000 r-xp 00001000  /usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2
+  7fb65b42a000-7fb65b435000 r--p 00029000  /usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2
+  7fb65b435000-7fb65b437000 r--p 00034000  /usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2
+  7fb65b437000-7fb65b438000 rw-p 00036000  /usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2
+  7fb65b438000-7fb65b439000 rw-p 00000000  
+  7ffede1fa000-7ffede21b000 rw-p 00000000  [stack]
+
+kernel stack
+  __schedule+0x4d6
+  schedule+0x22
+  schedule_timeout+0xf4
+  inet_csk_accept+0x1ef
+  inet_accept+0x2e
+  do_accept+0xf4
+  __sys_accept4+0x83
+  __x64_sys_accept4+0x17
+  do_syscall_64+0xa4
+  entry_SYSCALL_64_after_hwframe+0x77

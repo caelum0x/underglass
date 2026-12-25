@@ -1,0 +1,98 @@
+/* One dark ground, two greys of text and one accent. */
+@font-face {
+  font-family: 'UG Mono';
+  font-weight: 400;
+  src: url('../.cache/fonts/jetbrains-mono-latin-400-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'UG Mono';
+  font-weight: 500;
+  src: url('../.cache/fonts/jetbrains-mono-latin-500-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'UG Mono';
+  font-weight: 700;
+  src: url('../.cache/fonts/jetbrains-mono-latin-700-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'UG Sans';
+  font-weight: 100 900;
+  src: url('../.cache/fonts/inter-latin-wght-normal.woff2') format('woff2');
+}
+
+:root {
+  --ground: #0a0c0f;
+  --panel: #101419;
+  --edge: #212831;
+  --text: #dde2e8;
+  --dim: #77818d;
+  --accent: #5fd3bc;
+}
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+html,
+body {
+  background: var(--ground);
+  color: var(--text);
+  font-family: 'UG Sans', system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.window {
+  background: var(--panel);
+  border: 1px solid var(--edge);
+  border-radius: 12px;
+  overflow: hidden;
+}
+.bar {
+  display: flex;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 0.75em 1.4em;
+  border-bottom: 1px solid var(--edge);
+  font-family: 'UG Mono', monospace;
+  font-size: 0.82em;
+  color: var(--dim);
+}
+.bar b {
+  color: var(--text);
+  font-weight: 500;
+}
+.screen {
+  padding: 1.1em 0 1.2em;
+  font-family: 'UG Mono', Menlo, monospace;
+  font-variant-ligatures: none;
+  line-height: 1.6;
+}
+.line {
+  white-space: pre;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  padding: 0 1.4em;
+  border-left: 3px solid transparent;
+  min-height: 1.6em;
+}
+.line.dim {
+  color: var(--dim);
+}
+.line.key {
+  color: var(--accent);
+  border-left-color: var(--accent);
+  font-weight: 500;
+}
+.line.prompt {
+  color: var(--text);
+  font-weight: 700;
+}
+.line.prompt::before {
+  content: '$ ';
+  color: var(--dim);
+  font-weight: 400;
+}
+.line.note {
+  color: var(--dim);
+  font-family: 'UG Sans', system-ui, sans-serif;
+}

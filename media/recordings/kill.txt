@@ -1,0 +1,19 @@
+# what a fork writes and what reading costs: the kill tests' own output
+# https://github.com/caelum0x/underglass/actions/runs/51728211899
+
+=== K1 kernel banner from outside
+own layer: runs=41 sum=130400256 region_size=2147483648
+read 130400256 bytes in 0.071s, hits=4
+=== K1 a mark written inside, found from outside
+own layer: runs=41 sum=130424832 region_size=2147483648
+read 130424832 bytes in 0.056s, hits=8
+=== K2 a fork and what it writes
+=== after 10 s
+virtax-mch_a14acb315475a8861306 region-2 own=mch_a14acb315475a8861306.18f4668a227628f6 size=2147483648 held_pages=988 away=0 taken=1
+virtax-mch_58003877ad7f3a55c4d7 region-1 own=mch_58003877ad7f3a55c4d7.18f4668a013fc18f size=2147483648 held_pages=759 away=0 taken=1
+=== after 60 s
+virtax-mch_a14acb315475a8861306 region-2 own=mch_a14acb315475a8861306.18f4668a227628f6 size=2147483648 held_pages=1116 away=0 taken=1
+virtax-mch_58003877ad7f3a55c4d7 region-1 own=mch_58003877ad7f3a55c4d7.18f4668a013fc18f size=2147483648 held_pages=853 away=0 taken=1
+=== a fork at work
+virtax-mch_a14acb315475a8861306 region-2 own=mch_a14acb315475a8861306.18f4668a227628f6 size=2147483648 held_pages=23266 away=0 taken=1
+virtax-mch_58003877ad7f3a55c4d7 region-1 own=mch_58003877ad7f3a55c4d7.18f4668a013fc18f size=2147483648 held_pages=853 away=0 taken=1

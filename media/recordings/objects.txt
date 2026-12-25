@@ -1,0 +1,39 @@
+# processes, modules, programs and waits on a real virtax host: the proof's own output
+# https://github.com/caelum0x/underglass/actions/runs/51728223883
+
+outside: 60 processes; in the machine's container: 7
+PASS  ps: 7 of 7 processes agree with the machine on number, parent, user, name and command line  []
+PASS  ps: every one of the machine's 7 processes is seen from outside  []
+PASS  ps: nothing is reported hidden
+PASS  stacks: 7 of 7 kernel stacks are /proc/<pid>/stack, frame by frame  []
+PASS  two programs of the test run in the machine  [['5', '1', '0', 'perl', 'perl /root/listen.pl '], ['6', '1', '0', 'perl', 'perl /root/bpf.pl ']]
+PASS  proc 5: the 6 open descriptors are those of /proc  set()
+PASS  proc 5: the 54 mapped ranges are those of /proc/maps  []
+PASS  proc 5: working directory and program  ([['/root']], [['/usr/bin/perl']], '/root', '/usr/bin/perl')
+PASS  proc 5: all 8 namespaces  ({'cgroup': 4026531835, 'ipc': 4026531839, 'mnt': 4026532217, 'net': 4026531833, 'pid': 4026532216, 'time': 4026531834, 'user': 4026531837, 'uts': 4026531838}, {'cgroup
+PASS  proc 5: control group  ([['']], '/')
+PASS  sockets: the TCP port and the unix socket it listens on  {('inet', 'listen', '0.0.0.0:7777'), ('unix', 'listen', '/tmp/ug.sock')}
+PASS  proc 6: the 4 open descriptors are those of /proc  set()
+PASS  proc 6: the 49 mapped ranges are those of /proc/maps  []
+PASS  proc 6: working directory and program  ([['/root']], [['/usr/bin/perl']], '/root', '/usr/bin/perl')
+PASS  proc 6: all 8 namespaces  ({'cgroup': 4026531835, 'ipc': 4026531839, 'mnt': 4026532217, 'net': 4026531833, 'pid': 4026532216, 'time': 4026531834, 'user': 4026531837, 'uts': 4026531838}, {'cgroup
+PASS  proc 6: control group  ([['']], '/')
+PASS  bpf: the program loaded in the machine is listed with the kernel's own id and tag  ({'prog_tag': '59f4a931744dcdc6', 'prog_id': '1'}, [{'id': 1, 'kind': 'socket_filter', 'name': 'ugproof', 'atta
+PASS  lsmod: the modules of /proc/modules (virtax_guest)
+PASS  lsmod: each is seen in its list, in /sys/module and as executable memory  [{'name': 'virtax_guest', 'address': 18446744072639402304, 'text': 18446744072640004096, 'text_size': 4096, 'seen_in': [
+PASS  code: all 4194304 bytes loaded as code after boot have an owner  []
+PASS  what is read from outside is what the machine says
+4311 processes were started during the ten scans
+PASS  ten scans of a churning machine report nothing (10 of 10 quiet)
+PASS  what takes itself out of the lists is found in the tampered dump
+PASS  a healthy machine is not said to wait for its disk
+PASS  the second machine answers no command
+PASS  it is said to wait for its disk
+PASS  with the requests the host has not answered
+PASS  and the blocked sync by name
+PASS  it is said to wait for its disk, too
+PASS  with its init stuck in it
+PASS  and its unanswered requests
+PASS  the second machine answers again
+PASS  and the first is no longer said to wait
+PROVEN: ps, proc, stacks, lsmod, bpf, no false alarm, tampering found, a disk wait explained

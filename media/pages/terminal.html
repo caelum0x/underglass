@@ -1,0 +1,16 @@
+<!doctype html>
+<meta charset="utf-8" />
+<link rel="stylesheet" href="style.css" />
+<style>
+  body { font-size: 15.5px; padding: 20px; }
+</style>
+<body></body>
+<script src="terminal.js"></script>
+<script>
+  window.show = async (shot) => {
+    document.body.replaceChildren(window.terminal(shot));
+    await document.fonts.ready;
+    return Math.ceil(document.body.getBoundingClientRect().height);
+  };
+  window.ready = true;
+</script>

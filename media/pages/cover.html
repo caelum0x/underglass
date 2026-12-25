@@ -1,0 +1,38 @@
+<!doctype html>
+<meta charset="utf-8" />
+<link rel="stylesheet" href="style.css" />
+<style>
+  body { width: 100vw; height: 100vh; overflow: hidden; }
+  .sheet { display: grid; grid-template-rows: auto 1fr auto; height: 100%; padding: 6.5vh 5.2vw; }
+  .name { display: flex; align-items: center; gap: 1.1vw; font-size: 2.3vw; font-weight: 600; letter-spacing: -0.01em; }
+  .name svg { width: 3.4vw; height: 3.4vw; }
+  .middle { display: grid; grid-template-columns: 1.08fr 1fr; gap: 3.5vw; align-items: center; min-height: 0; }
+  h1 { font-size: 4.55vw; line-height: 1.06; letter-spacing: -0.035em; font-weight: 650; }
+  h1 span { display: block; color: var(--accent); }
+  p { margin-top: 2.6vh; font-size: 1.55vw; line-height: 1.5; color: var(--dim); max-width: 34em; }
+  .window { font-size: 1.12vw; }
+  .foot { font-family: 'UG Mono', monospace; font-size: 1.05vw; color: var(--dim); display: flex; justify-content: space-between; }
+</style>
+<body>
+  <div class="sheet">
+    <div class="name" id="name">Underglass</div>
+    <div class="middle">
+      <div>
+        <h1>The machine<br />says nothing.<span>We can still<br />see why.</span></h1>
+        <p>Underglass reads running virtax machines from outside. Nothing runs inside them and no pause is asked for.</p>
+      </div>
+      <div id="screen"></div>
+    </div>
+    <div class="foot"><span id="source"></span><span>virtax holiday hackathon</span></div>
+  </div>
+</body>
+<script src="terminal.js"></script>
+<script>
+  window.show = async ({ sign, shot, source }) => {
+    document.getElementById('name').insertAdjacentHTML('afterbegin', sign);
+    document.getElementById('screen').replaceChildren(window.terminal(shot));
+    document.getElementById('source').textContent = source;
+    await document.fonts.ready;
+  };
+  window.ready = true;
+</script>

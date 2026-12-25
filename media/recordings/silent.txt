@@ -1,0 +1,22 @@
+# 25 December 2026: the first machine that answered nothing, lines of the run's log
+# https://github.com/caelum0x/underglass/actions/runs/51713280286
+
+=== machine mch_372643cd062be4b19c99
+answers from inside: no after 40 s at least
+
+=== its own log
+error: the machine cannot do this in the phase it is in
+  phase: stopped
+
+  "made": "2026-12-25T02:59:52.676122462Z",
+virtax_storage::vhost::room: the disk's writes wait for room volume=dsk_26371905ce3c4c96a6ac why=the worker's disk has 16634 MiB free,
+virtax-mch_372643cd062be4b19c99 region-1 own=mch_372643cd062be4b19c99.18f45fe6008cb142 size=2147483648 held_pages=31415 away=0 taken=1
+own layer: runs=45 sum=128675840 region_size=2147483648
+read 128675840 bytes in 0.084s, hits=3
+  offset=0x2b4000a0 b'Linux version 6.18.66 (virtax@virtax) (gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0, GNU ld (GNU Binutils for Ubuntu) 2.4'
+  offset=0x2b5c8820 b'Linux version 6.18.66 (virtax@virtax) (gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0, GNU ld (GNU Binutils for Ubuntu) 2.4'
+  offset=0x2cb06aa0 b'Linux version 6.18.66 (virtax@virtax) (gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0, GNU ld (GNU Binutils for Ubuntu) 2.4'
+2026-12-25T02:59:53.963692Z |  INFO | virtax_init |  starting the library
+virtax-mch_372643cd062be4b19c99 region-1 own=mch_372643cd062be4b19c99.18f45fe6008cb142 size=2147483648 held_pages=31416 away=0 taken=1
+virtax-mch_372643cd062be4b19c99 region-1 own=mch_372643cd062be4b19c99.18f45fe6008cb142 size=2147483648 held_pages=31416 away=0 taken=1
+virtax-mch_372643cd062be4b19c99 region-1 own=mch_372643cd062be4b19c99.18f45fe6008cb142 size=2147483648 held_pages=31416 away=0 taken=1

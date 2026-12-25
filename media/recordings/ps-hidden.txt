@@ -1,0 +1,68 @@
+# a copy of a machine's memory with one process taken out of its lists; underglass run on a memory dump kept by
+# https://github.com/caelum0x/underglass/actions/runs/51728223883
+
+$ underglass ps hidden.mem
+PID  NSPID  PPID  UID   STATE  STARTED  COMMAND
+1    1      0     0     S      0.2      /init/root --library c6cdac5c9cc08bfc3d370efd8bfc935ca73ad120faf9e5a668afa5bb55d4655f
+2    2      0     0     S      0.2      [kthreadd]
+3    3      2     0     S      0.2      [pool_workqueue_]
+4    4      2     0     I      0.2      [kworker/R-rcu_g]
+5    5      2     0     I      0.2      [kworker/R-sync_]
+6    6      2     0     I      0.2      [kworker/R-kvfre]
+7    7      2     0     I      0.2      [kworker/R-slub_]
+8    8      2     0     I      0.2      [kworker/R-netns]
+9    9      2     0     I      0.2      [kworker/R-quota]
+10   10     2     0     I      0.2      [kworker/0:0]
+11   11     2     0     I      0.2      [kworker/0:0H]
+12   12     2     0     I      0.2      [kworker/0:1]
+13   13     2     0     I      0.2      [kworker/u4:0]
+14   14     2     0     I      0.2      [kworker/R-mm_pe]
+15   15     2     0     S      0.2      [ksoftirqd/0]
+16   16     2     0     I      0.2      [rcu_preempt]
+17   17     2     0     S      0.2      [rcu_exp_par_gp_]
+18   18     2     0     S      0.2      [rcu_exp_gp_kthr]
+19   19     2     0     S      0.2      [migration/0]
+20   20     2     0     S      0.2      [cpuhp/0]
+21   21     2     0     S      0.2      [kdevtmpfs]
+22   22     2     0     I      0.2      [kworker/R-inet_]
+23   23     2     0     I      0.2      [rcu_tasks_kthre]
+24   24     2     0     I      0.2      [rcu_tasks_trace]
+25   25     2     0     S      0.2      [kauditd]
+26   26     2     0     I      0.2      [kworker/u4:1]
+27   27     2     0     S      0.2      [oom_reaper]
+28   28     2     0     I      0.2      [kworker/R-write]
+29   29     2     0     S      0.2      [kcompactd0]
+30   30     2     0     I      0.2      [kworker/R-kbloc]
+31   31     2     0     I      0.3      [kworker/R-ata_s]
+32   32     2     0     I      0.3      [kworker/R-md_bi]
+33   33     2     0     I      0.3      [kworker/u4:2]
+34   34     2     0     I      0.3      [kworker/0:1H]
+35   35     2     0     I      0.3      [kworker/R-rpcio]
+36   36     2     0     I      0.3      [kworker/R-xprti]
+37   37     2     0     I      0.3      [kworker/R-cfg80]
+38   38     2     0     I      0.3      [kworker/u4:3]
+39   39     2     0     S      0.5      [kswapd0]
+40   40     2     0     I      0.5      [kworker/R-nfsio]
+41   41     2     0     I      0.5      [kworker/u5:0]
+42   42     2     0     I      0.5      [kworker/R-kthro]
+43   43     2     0     S      0.5      [irq/24-ACPI:Ged]
+44   44     2     0     I      0.5      [kworker/R-acpi_]
+45   45     2     0     I      0.5      [kworker/R-virti]
+46   46     2     0     I      0.5      [kworker/R-bond0]
+47   47     2     0     I      0.5      [kworker/0:2]
+48   48     2     0     I      0.6      [kworker/R-dm_bu]
+49   49     2     0     I      0.6      [kworker/R-mld]
+50   50     2     0     I      0.6      [kworker/R-ipv6_]
+59   59     2     0     S      0.7      [jbd2/vda-8]
+60   60     2     0     I      0.7      [kworker/R-ext4-]
+62   1      1     0     S      0.8      sleep 86400
+67   5      62    0     S      0.8      perl /root/listen.pl  HIDDEN from task-list, pid-index
+68   6      62    0     S      0.8      perl /root/bpf.pl
+69   7      62    1000  S      0.8      sleep 3001
+70   8      62    0     S      0.8      sh -c sleep 3002 | sleep 3003
+72   10     70    0     S      0.9      sleep 3002
+73   11     70    0     S      0.9      sleep 3003
+167  102    62    0     Z      11.5     [sh]
+168  103    62    0     Z      11.5     [sh]
+169  104    62    0     Z      11.5     [sh]
+170  105    62    0     Z      11.5     [sh]
