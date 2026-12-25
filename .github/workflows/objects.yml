@@ -1,0 +1,35 @@
+name: objects
+on:
+  push:
+    branches: [objects]
+    paths: ["crates/ug-objects/**", "proof/objects.sh", "proof/objects/**", ".github/workflows/objects.yml"]
+permissions: { contents: read }
+jobs:
+  objects:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: cargo build --quiet --release -p ug-cli -p ug-objects
+      - run: cargo test --quiet --release -p ug-objects
+      # Kept aside before the host is set up.
+      - run: cp "$(ls target/release/deps/tamper-* | grep -v '\.d$' | head -1)" "$RUNNER_TEMP/tamper"
+      - run: bash host/up.sh
+      - run: bash proof/objects.sh target/release "$RUNNER_TEMP/tamper"
+      # The memory of throw-away test machines, for work without virtax.
+      - if: always()
+        run: |
+          mkdir -p "$RUNNER_TEMP/out"
+          cd "$HOME"/objects.* || exit 0
+          cp -r ./*.txt ./*.json proc "$RUNNER_TEMP/out/" 2>/dev/null || true
+          for f in machine.mem stuck.mem; do [ -f "$f" ] && sudo cp --sparse=always "$f" "$RUNNER_TEMP/$f" && sudo chown "$USER" "$RUNNER_TEMP/$f" && zstd -q --sparse --rm -f "$RUNNER_TEMP/$f" -o "$RUNNER_TEMP/out/$f.zst"; done
+          ls -l "$RUNNER_TEMP/out" | tail -n 5
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: objects
+          path: ${{ runner.temp }}/out/
+          retention-days: 10
+          compression-level: 0
+      - if: always()
+        run: sudo journalctl --no-pager -n 30 -u 'virtax-*' | cut -c1-220 || true
