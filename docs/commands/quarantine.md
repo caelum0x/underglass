@@ -18,7 +18,6 @@ vx machine capture mch_ce3c5ad17486a43b6736 --name evidence-ce3c5ad17486
 vx machine egress mch_ce3c5ad17486a43b6736 eth0 --none
 vx machine update mch_ce3c5ad17486a43b6736 --label underglass=quarantine
 vx machine pause mch_ce3c5ad17486a43b6736
-+ vx machine capture mch_ce3c5ad17486a43b6736 --name evidence-ce3c5ad17486
 ```
 
 From https://github.com/caelum0x/underglass/actions/runs/51728220825

@@ -76,7 +76,7 @@ const COMMANDS = [
     recorded('events')],
   ['The worker', 'quarantine',
     'Prints the `vx` commands that put a machine aside in an order that keeps the evidence. None of them is run: Underglass holds no key to the API.',
-    '', recorded('quarantine', 7)],
+    '', some('quarantine', /^vx /)],
   ['The worker', 'metrics', 'The daemon\'s numbers in the Prometheus text format.',
     'The daemon opens no network port; `[metrics] file` writes the same text for a textfile collector.',
     recorded('metrics')],

@@ -70,6 +70,9 @@ machine. Something hidden is something one view holds and another does not.
 ## Measured
 
 One worker on a GitHub runner (ubuntu-26.04 with KVM). The repository's Actions hold the runs.
+The daemon and objects proofs passed again on the finished code, runs
+[51731071918](https://github.com/caelum0x/underglass/actions/runs/51731071918) and
+[51731068015](https://github.com/caelum0x/underglass/actions/runs/51731068015).
 
 | What | Number | Run |
 |---|---|---|
