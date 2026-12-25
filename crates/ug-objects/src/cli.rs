@@ -34,13 +34,17 @@ impl Common {
     }
 }
 
+/// The command could not do its work. The numbers are `underglass`'s own:
+/// 0 nothing found, 1 a finding, 2 a wrong command line, 3 this.
+const FAILED: u8 = 3;
+
 /// Runs a command; its number is the program's exit status.
 pub fn main(name: &str, run: impl FnOnce() -> Result<u8>) -> ExitCode {
     match run() {
         Ok(status) => ExitCode::from(status),
         Err(error) => {
             eprintln!("underglass {name}: {}", printable(&error.to_string()));
-            ExitCode::FAILURE
+            ExitCode::from(FAILED)
         }
     }
 }

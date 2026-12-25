@@ -1,5 +1,5 @@
 //! `underglass hidden`: processes and modules that took themselves out of the
-//! machine's lists, and code nobody owns. Exit status 2 where there is one.
+//! machine's lists, and code nobody owns. Exit status 1 where there is one.
 
 use std::process::ExitCode;
 
@@ -33,7 +33,7 @@ fn run(arguments: Arguments) -> Result<u8> {
             cli::line(&finding.detail)?;
         }
     }
-    Ok(if findings.is_empty() { 0 } else { 2 })
+    Ok(u8::from(!findings.is_empty()))
 }
 
 fn main() -> ExitCode {
