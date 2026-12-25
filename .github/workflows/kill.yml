@@ -4,19 +4,10 @@ permissions: { contents: read }
 jobs:
   live:
     runs-on: ubuntu-26.04
-    timeout-minutes: 40
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - run: bash host/up.sh
       - run: bash killers/run.sh
       - if: always()
         run: sudo journalctl --no-pager -n 60 -u 'virtax-*' | cut -c1-220 || true
-  kernel:
-    runs-on: ubuntu-26.04
-    timeout-minutes: 120
-    steps:
-      - run: |
-          curl -fsSL https://storage.googleapis.com/virtax-releases/latest/SHA256SUMS | head -5 || true
-          git clone -q https://github.com/boxd-sh/virtax v && cd v && git fetch -q --tags && t=$(git tag --sort=-v:refname | head -1) && echo "tag $t" && git checkout -q "$t"
-          sed -n 1,60p guest/linux/build | cut -c1-200; cat guest/linux/sums
-          time guest/linux/build "$HOME/gk" x86-64 && sha256sum "$HOME"/gk/* && grep x86-64 guest/linux/sums
