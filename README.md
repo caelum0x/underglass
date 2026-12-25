@@ -57,12 +57,16 @@ Without a worker: `source.kind = "dumps"` follows a folder of memory dumps, and 
 
 ## Measured
 
-On a GitHub runner (ubuntu-26.04, one worker), run 51724522139 of `.github/workflows/daemon.yml`, with
-8 machines of 15 GiB in all (a source, 6 forks of it, one other boot; the runner had room for no more):
+On a GitHub runner (ubuntu-26.04, one worker), `.github/workflows/daemon.yml`, run 51725442715, with
+8 machines of 15 GiB in all (a source, forks of it and one other boot; the runner had room for no more):
 
-- one pass over all of them read 312 MiB and was answered in 277 ms; the slowest machine took 67 ms;
-- no finding on any of these clean machines;
-- the daemon used 123 MiB of memory and under 2 s of CPU time in 40 s with forced scans.
+- one pass over all of them read 313 MiB, the slowest machine took 60 ms, and the pass was answered in
+  1.05 s (0.28 s in run 51724522139);
+- no finding on any of these clean machines, with all three checks run on each;
+- the daemon held 121 MiB of memory and had used 1.3 s of CPU time after 38 s of forced scans.
+
+A process hidden in a copy of one of those machines' memory was told once, kept open, and cleared when
+it was put back in the list. That was done in a dump, not inside a running machine.
 
 ## Limits
 
