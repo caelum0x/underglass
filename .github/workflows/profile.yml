@@ -1,0 +1,20 @@
+name: profile
+on:
+  workflow_dispatch: {}
+  push:
+    branches: [core]
+    paths: ["profile/**", ".github/workflows/profile.yml"]
+permissions: { contents: read }
+jobs:
+  profile:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq dwarves
+      - run: bash profile/make.sh "$RUNNER_TEMP/profile"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: profile
+          path: ${{ runner.temp }}/profile/out/
+          if-no-files-found: error
