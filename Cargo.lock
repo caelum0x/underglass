@@ -455,6 +455,19 @@ dependencies = [
 ]
 
 [[package]]
+name = "ug-objects"
+version = "0.1.0"
+dependencies = [
+ "clap",
+ "serde",
+ "serde_json",
+ "ug-kernel",
+ "ug-mem",
+ "ug-profile",
+ "ug-session",
+]
+
+[[package]]
 name = "ug-profile"
 version = "0.1.0"
 dependencies = [
