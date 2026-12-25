@@ -24,9 +24,19 @@ for line in Path(sys.argv[1]).read_text(errors="replace").splitlines():
         facts.setdefault(kind[1:], []).append(rest)
 before, after, modules, bpf = (json.loads(Path(p).read_text()) for p in sys.argv[2:6])
 
+# `vx machine exec` runs inside the machine's container, which counts processes its
+# own way and sees no thread of the kernel: the outside view is cut down to it.
 guest = {int(r[0]): r for r in facts["ps"] if me not in (int(r[0]), int(r[1]))}
-first, second = ({p["pid"]: p for p in rows} for rows in (before, after))
+
+
+def space(process):
+    return next((n["number"] for n in process["namespaces"] if n["kind"] == "pid"), None)
+
+
+container = space(next(p for p in before if (p["command_line"] or "").startswith("sleep 86400")))
+first, second = ({p["namespace_pid"]: p for p in rows if space(p) == container} for rows in (before, after))
 stable = [p for p in first if p in second and first[p]["address"] == second[p]["address"]]
+print(f"outside: {len(before)} processes; in the machine's container: {len(first)}")
 
 
 def same(ours, theirs):
@@ -34,12 +44,13 @@ def same(ours, theirs):
     # /proc appends what a kernel worker is doing to its name.
     named = name.startswith(ours["command"]) if ours["kernel_thread"] else name == ours["command"]
     line = (ours["command_line"] or "").strip()
-    return (ours["parent"], ours["credentials"]["uid"][0], named, line) == (int(parent), int(uid), True, command.strip())
+    seen = (ours["namespace_parent"], ours["credentials"]["uid"][0], named, line)
+    return seen == (int(parent), int(uid), True, command.strip())
 
 
 wrong = [(p, first[p]["command"], guest.get(p)) for p in stable if p not in guest or not same(first[p], guest[p])]
 check(f"ps: {len(stable) - len(wrong)} of {len(stable)} processes agree with the machine on number, parent, "
-      "user, name and command line", not wrong and len(stable) > 30, str(wrong[:4]))
+      "user, name and command line", not wrong and len(stable) >= 7, str(wrong[:4]))
 unseen = [guest[p] for p in guest if p not in first and p not in second]
 check(f"ps: every one of the machine's {len(guest)} processes is seen from outside", not unseen, str(unseen[:4]))
 check("ps: nothing is reported hidden", not any(p["hidden_from"] for p in before + after))
@@ -48,7 +59,7 @@ theirs, total, equal, differ = {}, 0, 0, []
 for pid, symbol in facts.get("stack", []):
     theirs.setdefault(int(pid), []).append(symbol)
 for pid in stable:
-    path = Path(sys.argv[6]) / f"{pid}.json"
+    path = Path(sys.argv[6]) / f"{first[pid]['pid']}.json"
     if pid not in theirs or not path.exists():
         continue
     frames = json.loads(path.read_text())["stack"]["frames"]
@@ -59,13 +70,13 @@ for pid in stable:
     else:
         differ.append((pid, first[pid]["command"], ours[:3], theirs[pid][:3]))
 check(f"stacks: {equal} of {total} kernel stacks are /proc/<pid>/stack, frame by frame",
-      total > 30 and equal >= total - 3, str(differ[:3]))
+      total >= 7 and equal == total, str(differ[:3]))
 
 programs = [r for r in guest.values() if ".pl" in r[4]]
 check("two programs of the test run in the machine", len(programs) == 2, str(programs))
 for row in programs:
     pid = row[0]
-    ours = json.loads((Path(sys.argv[6]) / f"{pid}.json").read_text())
+    ours = json.loads((Path(sys.argv[6]) / f"{first[int(pid)]['pid']}.json").read_text())
     of = lambda kind: [r[1:] for r in facts.get(kind, []) if r[0] == pid]
     fds = {(int(n), target) for n, target in of("fd")}
     seen = {(f["descriptor"], f["target"]) for f in ours["files"]}
@@ -81,7 +92,8 @@ for row in programs:
     spaces = {r[0].split(":")[0]: int(r[0].split("[")[1].rstrip("]")) for r in of("ns")}
     mine = {n["kind"]: n["number"] for n in ours["namespaces"]}
     check(f"proc {pid}: all {len(spaces)} namespaces", spaces == mine, str((spaces, mine)))
-    check(f"proc {pid}: control group", of("cgroup")[0][0] == ours["cgroup"], str((of("cgroup"), ours["cgroup"])))
+    # /proc shows no line at all until the unified hierarchy has been mounted.
+    check(f"proc {pid}: control group", of("cgroup")[0][0] in ("", ours["cgroup"]), str((of("cgroup"), ours["cgroup"])))
     if "listen.pl" in row[4]:
         ends = {(s["family"], s["state"], s["local"]) for f in ours["files"] if (s := f["socket"])}
         check("sockets: the TCP port and the unix socket it listens on",

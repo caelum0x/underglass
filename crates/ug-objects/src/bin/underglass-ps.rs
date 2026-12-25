@@ -85,7 +85,7 @@ fn row(detail: &Detail, hidden_from: &[&str], threads: bool) -> Vec<String> {
         Some(line) if !line.is_empty() => line.clone(),
         _ => format!("[{}]", p.command),
     };
-    let mut cells = vec![p.pid.to_string()];
+    let mut cells = vec![p.pid.to_string(), detail.namespace_pid.to_string()];
     if threads {
         cells.push(p.tgid.to_string());
     }
@@ -127,7 +127,8 @@ fn run(arguments: Arguments) -> Result<u8> {
         cli::json(&rows)?;
         return Ok(0);
     }
-    let mut header = vec!["PID"];
+    // NSPID: the number as the process's own container counts it.
+    let mut header = vec!["PID", "NSPID"];
     if arguments.threads {
         header.push("TGID");
     }

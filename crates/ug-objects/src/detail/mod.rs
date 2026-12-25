@@ -44,6 +44,10 @@ pub struct Detail {
     #[serde(flatten)]
     pub task: Task,
     pub threads: u32,
+    /// Its number and its parent's as its own pid namespace counts them: what
+    /// a program in the same container sees. 0 for a parent outside it.
+    pub namespace_pid: u32,
+    pub namespace_parent: u32,
     pub credentials: Credentials,
     /// Nothing for a kernel thread, or where the pages are not in memory.
     pub command_line: Option<String>,
@@ -71,6 +75,39 @@ fn credentials(kernel: &Kernel, address: u64) -> Result<Credentials, KernelError
     })
 }
 
+/// The address of the number a `struct pid` has at one depth.
+fn upid(kernel: &Kernel, pid: u64, level: u64) -> Result<u64, KernelError> {
+    let step = crate::snapshot::size(kernel, "upid")?;
+    Ok(pid + offset(kernel, "pid", "numbers")? + level * step)
+}
+
+/// The pid namespace a `struct pid` was made in, and how deep that one is.
+fn pid_space(kernel: &Kernel, pid: u64) -> Result<(u64, u64), KernelError> {
+    let level = kernel.object("pid", pid)?.number("level")?.min(32);
+    let at = upid(kernel, pid, level)? + offset(kernel, "upid", "ns")?;
+    Ok((kernel.u64(at)?, level))
+}
+
+/// The numbers of a task and of its parent as the task's namespace counts them.
+fn inside(kernel: &Kernel, task: &Snapshot<'_>) -> Result<(u32, u32), KernelError> {
+    let own = task.number("thread_pid")?;
+    let (space, level) = pid_space(kernel, own)?;
+    let number = kernel.u32(upid(kernel, own, level)?)?;
+    let parent = kernel.object("task_struct", task.number("real_parent")?)?;
+    // A process is known by the number of its first thread.
+    let leader = kernel.object("task_struct", parent.number("group_leader")?)?;
+    let pid = leader.number("thread_pid")?;
+    let seen = pid_space(kernel, pid)?.1 >= level && {
+        let at = upid(kernel, pid, level)? + offset(kernel, "upid", "ns")?;
+        kernel.u64(at)? == space
+    };
+    let parent = match seen {
+        true => kernel.u32(upid(kernel, pid, level)?)?,
+        false => 0,
+    };
+    Ok((number, parent))
+}
+
 /// The number of the namespace whose `ns_common` is at `structure.ns`.
 fn number(kernel: &Kernel, structure: &str, address: u64) -> Option<u32> {
     let at = address + offset(kernel, structure, "ns.inum").ok()?;
@@ -89,11 +126,7 @@ fn namespaces(kernel: &Kernel, task: &Snapshot<'_>) -> Result<Vec<Namespace>, Ke
     // A task's own pid namespace is the deepest one its number lives in.
     let pid = task.number("thread_pid")?;
     if kernel_pointer(pid) {
-        let level = kernel.object("pid", pid)?.number("level")?.min(32);
-        let upid = crate::snapshot::size(kernel, "upid")?;
-        let numbers = pid + offset(kernel, "pid", "numbers")?;
-        let space = numbers + level * upid + offset(kernel, "upid", "ns")?;
-        add("pid", "pid_namespace", kernel.u64(space)?);
+        add("pid", "pid_namespace", pid_space(kernel, pid)?.0);
     }
     let cred = task.number("real_cred")?;
     let user = kernel.object("cred", cred)?.number("user_ns")?;
@@ -179,8 +212,11 @@ pub fn detail(kernel: &Kernel, address: u64) -> Result<Detail, KernelError> {
             .then(|| memory::command_line(kernel, mm).ok())
             .flatten();
         let (_, directory, executable) = places(kernel, &t);
+        let (namespace_pid, namespace_parent) = inside(kernel, &t).unwrap_or_default();
         Ok(Detail {
             threads,
+            namespace_pid,
+            namespace_parent,
             credentials: credentials(kernel, t.number("real_cred")?)?,
             command_line,
             executable,

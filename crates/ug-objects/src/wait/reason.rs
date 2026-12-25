@@ -107,6 +107,11 @@ const RULES: &[(Cause, &str, &[&str])] = &[
         ],
     ),
     (
+        Cause::Lock,
+        "a file system another task is still mounting",
+        &["super_lock", "grab_super"],
+    ),
+    (
         Cause::Child,
         "a child process to end",
         &["do_wait", "kernel_waitid"],
@@ -240,7 +245,18 @@ pub fn reason(functions: &[&str]) -> (Cause, String) {
             return (*cause, (*words).to_owned());
         }
     }
-    match functions.first() {
+    // The innermost function that is not the scheduler's own way to sleep.
+    let asleep = [
+        "__schedule",
+        "schedule",
+        "schedule_timeout",
+        "io_schedule",
+        "schedule_preempt_disabled",
+    ];
+    match functions
+        .iter()
+        .find(|f| !asleep.iter().any(|s| matches(s, f)))
+    {
         Some(function) => (Cause::Other, format!("something in {function}")),
         None => (Cause::Other, "something its stack does not show".to_owned()),
     }
@@ -271,7 +287,11 @@ mod tests {
         );
         // A worker that waits for its disk is not idle.
         assert_eq!(reason(&["submit_bio_wait", "worker_thread"]).0, Cause::Disk);
-        assert_eq!(reason(&["do_wait_for_common", "x"]).0, Cause::Other);
+        let other = reason(&["__schedule", "schedule", "do_wait_for_common"]);
+        assert_eq!(
+            other,
+            (Cause::Other, "something in do_wait_for_common".to_owned())
+        );
         assert_eq!(reason(&["vsock_connectible_recvmsg"]).0, Cause::Socket);
     }
 }

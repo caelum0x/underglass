@@ -1,4 +1,4 @@
-//! The disks a machine has file systems on, and the requests it has given them
+//! The disks a machine has file systems on or is mounting, and the requests it has given them
 //! that are not answered yet: the proof that a machine waits for its host.
 
 use std::collections::{BTreeMap, BTreeSet};
@@ -6,14 +6,11 @@ use std::collections::{BTreeMap, BTreeSet};
 use serde::Serialize;
 use ug_kernel::{Kernel, KernelError};
 
-use crate::snapshot::{Snapshot, offset, variant};
+use crate::snapshot::{Snapshot, variant};
 use crate::steady::{kernel_pointer, steady};
-use crate::task::{self, TaskView};
 
 use super::uptime;
 
-/// Mounts of one namespace looked at.
-const MOUNTS: usize = 4096;
 /// Hardware queues of one disk, and requests of one queue.
 const QUEUES: u64 = 512;
 const DEPTH: u64 = 4096;
@@ -38,42 +35,17 @@ pub struct Disk {
     pub unanswered: Vec<Request>,
 }
 
-/// The `mnt_namespace` of every process, each once.
-fn namespaces(kernel: &Kernel) -> Result<BTreeSet<u64>, KernelError> {
-    let mut found = BTreeSet::new();
-    for task in task::tasks(kernel, TaskView::TaskList)? {
-        let at = task.process.address + offset(kernel, "task_struct", "nsproxy")?;
-        let proxy = kernel.u64(at)?;
-        if kernel_pointer(proxy) {
-            found.insert(kernel.object("nsproxy", proxy)?.number("mnt_ns")?);
-        }
-    }
-    Ok(found)
-}
-
-/// Block devices with a mounted file system, and the types mounted on each.
+/// Block devices with a file system, and the types on each: by the kernel's
+/// list of all super blocks, where a file system still being mounted stands too.
 fn mounted(kernel: &Kernel) -> Result<BTreeMap<u64, BTreeSet<String>>, KernelError> {
-    let node = offset(kernel, "mount", "mnt_node")?;
     let mut devices: BTreeMap<u64, BTreeSet<String>> = BTreeMap::new();
-    for namespace in namespaces(kernel)? {
-        let tree = kernel.object("mnt_namespace", namespace)?.at("mounts")?;
-        let mut waiting = vec![kernel.u64(tree)?];
-        let mut seen = 0;
-        while let Some(at) = waiting.pop() {
-            if !kernel_pointer(at) || seen >= MOUNTS {
-                continue;
-            }
-            seen += 1;
-            let links = kernel.object("rb_node", at)?;
-            waiting.extend([links.number("rb_left")?, links.number("rb_right")?]);
-            let mount = Snapshot::take(kernel, "mount", at.wrapping_sub(node))?;
-            let block = kernel.object("super_block", mount.number("mnt.mnt_sb")?)?;
-            let device = block.number("s_bdev")?;
-            if kernel_pointer(device) {
-                let kind = kernel.object("file_system_type", block.number("s_type")?)?;
-                let name = kernel.text(kind.number("name")?, 32)?;
-                devices.entry(device).or_default().insert(name);
-            }
+    let head = kernel.symbol("super_blocks")?;
+    for block in kernel.list(head, "super_block", "s_list")? {
+        let device = block.number("s_bdev")?;
+        if kernel_pointer(device) {
+            let kind = kernel.object("file_system_type", block.number("s_type")?)?;
+            let name = kernel.text(kind.number("name")?, 32)?;
+            devices.entry(device).or_default().insert(name);
         }
     }
     Ok(devices)

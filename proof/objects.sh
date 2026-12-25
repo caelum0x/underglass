@@ -44,7 +44,7 @@ under bpf --json "$M" >bpf.json
 under ps "$M" | tail -n 14
 under lsmod "$M"
 under bpf "$M"
-listener=$(awk -F'\t' '/^@ps/ && /listen.pl/ { print $2; exit }' facts.txt)
+listener=$(jq -r 'map(select((.command_line // "") | endswith("listen.pl")))[0].pid' before.json)
 under proc "$M" "$listener"
 check "what is read from outside is what the machine says" \
     python3 -I "$here/compare.py" facts.txt before.json after.json modules.json bpf.json proc
@@ -89,7 +89,8 @@ say "explain the machine that never came up"
 under list
 under explain "$S" | tee stuck.txt
 check "it is said to wait for its disk, too" grep -q "waiting for its disk" stuck.txt
-check "with its init named" grep -q "Its init (.*, pid 1)" stuck.txt
+check "with its init stuck in it" grep -Eq "Its init \(pid 1\) is stuck|Its init \(.*, pid 1\) is blocked" stuck.txt
+check "and its unanswered requests" grep -q "has not answered .* to vda" stuck.txt
 under dump "$S" "$work/stuck.mem"
 
 say "give the host its room back"
