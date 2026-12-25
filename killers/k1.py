@@ -5,10 +5,12 @@ Read-only: uses the ioctls regions(16), holds(8) and read(14) of /dev/virtax-con
 Layouts from worker/kernel/zig/abi.zig (GPL-2.0-only OR MIT).
 usage: sudo python3 -I k1.py list
        sudo python3 -I k1.py scan <memory-or-region-name> [needle]
+       sudo python3 -I k1.py log <memory-or-region-name>
 """
 import ctypes as C
 import fcntl
 import os
+import re
 import sys
 import time
 
@@ -72,6 +74,30 @@ def read(fd, region, start, size):
     return bytes(buf)
 
 
+def log(fd, found, reach=1 << 18):
+    """Prints the readable text behind every place where the kernel's banner stands: one of them is its own log."""
+    for r in found:
+        spots = []
+        for start, size in holds(fd, r.own):
+            for at in range(start, start + size, 1 << 22):
+                data = read(fd, r.region, at, min(1 << 22, start + size - at))
+                i = data.find(b"Linux version ")
+                while i >= 0:
+                    spots.append(at + i)
+                    i = data.find(b"Linux version ", i + 1)
+        texts = []
+        for spot in spots:
+            start = spot // PAGE * PAGE
+            data = read(fd, r.region, start, min(reach, r.size - start))
+            texts.append((spot, re.findall(rb"[\x20-\x7e]{6,}", data[spot - start:])))
+        for spot, lines in texts:
+            told = sum(1 for line in lines if re.search(rb"Command line|Memory:|BIOS-e820|smpboot|pci |virtio|Run /", line))
+            print(f"--- offset=0x{spot:x}: {len(lines)} pieces of text, {told} look like a log")
+            if told >= 3:
+                for line in lines[:900]:
+                    print("  ", line.decode()[:200])
+
+
 def main():
     fd = os.open("/dev/virtax-control", os.O_RDWR)
     found = regions(fd)
@@ -81,6 +107,8 @@ def main():
                   f"size={r.size} held_pages={r.held} away={r.away} taken={r.taken}")
         return
     want = sys.argv[2].encode()
+    if sys.argv[1] == "log":
+        return log(fd, [r for r in found if want in (r.memory, r.region)])
     needle = sys.argv[3].encode() if len(sys.argv) > 3 else b"Linux version "
     for r in (r for r in found if want in (r.memory, r.region)):
         began = time.monotonic()
