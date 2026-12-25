@@ -30,7 +30,7 @@ what is said stands on screen, over terminals filled from `media/recordings/`. M
 - Sound is computed (`media/lib/sound.mjs`): a low two-note bed, a knock per scene, a tick per
   accented line one frame after its picture, levelled to -14 LUFS.
 - A line on screen is a line of a recording. Two kinds of change are made to them: rows are left out,
-  and long rows are cut at their end (the values after a PASS, the addresses after `address=`). Grey
+  and the ends of some long rows are cut (the values after a PASS, the fields after `address=`). Grey
   sentences in the sans face are ours and are not part of any output.
 - The prompts over the lines of 25 December are the commands of `killers/run.sh` at that commit,
   shortened.

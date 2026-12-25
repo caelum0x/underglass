@@ -1,0 +1,69 @@
+<!doctype html>
+<meta charset="utf-8" />
+<link rel="stylesheet" href="style.css" />
+<style>
+  body { width: 1180px; padding: 28px; font-size: 14px; }
+  .drawing { display: grid; grid-template-columns: 235px 62px 205px 62px 1fr; align-items: stretch; }
+  .column { display: flex; flex-direction: column; gap: 10px; }
+  .title { font-family: 'UG Mono', monospace; font-size: 12px; color: var(--dim); height: 22px; }
+  .box { background: var(--panel); border: 1px solid var(--edge); border-radius: 10px; padding: 12px 14px; }
+  .box b { display: block; font-weight: 600; font-size: 14.5px; margin-bottom: 3px; }
+  .box span { color: var(--dim); line-height: 1.5; display: block; }
+  .box code { font-family: 'UG Mono', monospace; font-size: 12.5px; color: var(--text); }
+  .memory { height: 8px; margin-top: 9px; border-radius: 4px; background: #1b222b; overflow: hidden; }
+  .memory i { display: block; height: 100%; background: var(--accent); }
+  .module { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 8px; }
+  .module code { display: block; border: 1px solid var(--edge); border-radius: 6px; padding: 7px 10px; }
+  .step { display: flex; gap: 12px; flex: 1; align-items: center; }
+  .step em { font-style: normal; font-family: 'UG Mono', monospace; color: var(--accent); }
+  .arrow { display: flex; align-items: center; justify-content: center; padding-top: 22px; }
+  .arrow svg { width: 46px; height: 14px; }
+  .out { margin-top: 18px; display: grid; grid-template-columns: 235px 62px 205px 62px 1fr; }
+  .out .box { grid-column: 5; border-color: var(--accent); }
+  .rule { grid-column: 1 / 4; align-self: center; color: var(--dim); line-height: 1.55; padding-right: 20px; }
+</style>
+<body>
+  <div class="drawing">
+    <div class="column">
+      <div class="title">machines of one worker</div>
+      <div class="box">
+        <b>source</b><span>wrote 3.3 MiB of 2 GiB since its capture</span>
+        <div class="memory"><i style="width: 1.6%"></i></div>
+      </div>
+      <div class="box">
+        <b>fork</b><span>wrote 3.3 MiB of its own</span>
+        <div class="memory"><i style="width: 1.6%"></i></div>
+      </div>
+      <div class="box">
+        <b>fork, busy</b><span>wrote 211.3 MiB of its own</span>
+        <div class="memory"><i style="width: 10.3%"></i></div>
+      </div>
+    </div>
+    <div class="arrow"><svg viewBox="0 0 46 14"><path d="M0 7H42M36 1l7 6-7 6" fill="none" stroke="#77818d" stroke-width="1.6" /></svg></div>
+    <div class="column">
+      <div class="title">virtax host module</div>
+      <div class="box module">
+        <b>/dev/virtax-control</b>
+        <code>regions</code>
+        <code>holds</code>
+        <code>read</code>
+        <span>three requests, all of them reads</span>
+      </div>
+    </div>
+    <div class="arrow"><svg viewBox="0 0 46 14"><path d="M0 7H42M36 1l7 6-7 6" fill="none" stroke="#77818d" stroke-width="1.6" /></svg></div>
+    <div class="column">
+      <div class="title">underglass daemon: seccomp, no capability, no network</div>
+      <div class="box step"><em>1</em><div><b>Find the kernel</b><span>its banner, then the slide that address randomisation chose</span></div></div>
+      <div class="box step"><em>2</em><div><b>Walk its page tables</b><span>kernel addresses become places in the machine's memory</span></div></div>
+      <div class="box step"><em>3</em><div><b>Read its structures</b><span>tasks, modules, BPF, disk requests, log, console</span></div></div>
+      <div class="box step"><em>4</em><div><b>Compare the views</b><span>task list, PID index, slabs, run queues: what one holds, all should</span></div></div>
+    </div>
+  </div>
+  <div class="out">
+    <div class="rule">Offsets come from a profile of the one pinned kernel, built outside any machine. Nothing a machine reports about itself is needed.</div>
+    <div class="box"><b>You</b><span><code>underglass top · explain · scan · watch</code> over a root-only unix socket, with exit codes for scripts</span></div>
+  </div>
+</body>
+<script>
+  window.ready = true;
+</script>
