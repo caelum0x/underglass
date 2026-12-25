@@ -1,0 +1,18 @@
+body { width: 1920px; height: 1080px; overflow: hidden; position: relative; }
+.scene { position: absolute; inset: 0; display: flex; flex-direction: column; padding: 76px 120px 70px; opacity: 0; }
+h1 { font-size: 54px; font-weight: 650; letter-spacing: -0.025em; line-height: 1.15; }
+h2 { font-size: 28px; font-weight: 400; color: var(--dim); margin-top: 12px; }
+.body { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; margin-top: 34px; }
+.body .window { width: 100%; }
+.body .screen { line-height: 1.55; }
+.body img { max-width: 100%; max-height: 100%; }
+.card { justify-content: center; align-items: center; text-align: center; }
+.card .kicker { font-family: 'UG Mono', monospace; font-size: 28px; color: var(--accent); margin-bottom: 34px; }
+.card .big { font-size: 96px; font-weight: 650; letter-spacing: -0.035em; line-height: 1.14; }
+.card .big.accent { color: var(--accent); }
+.card .small { font-size: 32px; color: var(--dim); margin-top: 38px; }
+.card svg { width: 150px; height: 150px; margin-bottom: 34px; }
+.card ul { list-style: none; text-align: left; }
+.card li { font-size: 40px; line-height: 1.5; padding: 14px 0 14px 34px; border-left: 4px solid var(--edge); }
+.card li.kicker { font-size: 30px; border-left-color: var(--accent); margin-bottom: 26px; }
+.source { position: absolute; left: 120px; bottom: 26px; font-family: 'UG Mono', monospace; font-size: 17px; color: var(--dim); }

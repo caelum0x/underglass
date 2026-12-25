@@ -55,6 +55,15 @@ try {
     console.log(`docs/pictures/${name}.png`);
   }
 
+  await chrome.size(WIDTH, 560, 2);
+  await chrome.open(join(media, 'pages', 'how.html'));
+  const tall = await chrome.evaluate(
+    'document.fonts.ready.then(() => Math.ceil(document.body.getBoundingClientRect().height))',
+  );
+  await chrome.size(WIDTH, tall, 2);
+  writeFileSync(join(pictures, 'how.png'), await chrome.shot());
+  console.log('docs/pictures/how.png');
+
   const sign = readFileSync(join(brand, 'sign.svg'), 'utf8');
   const source = `memory of a machine on a virtax worker, 25 December 2026, run ${shots.explain().source.split(' ').pop()}`;
   const cover = JSON.stringify({ sign, shot: answer(), source });
