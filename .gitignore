@@ -1,0 +1,4 @@
+target/
+*.bin
+list.txt
+.virtax-state/
