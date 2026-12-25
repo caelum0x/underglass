@@ -1,0 +1,340 @@
+﻿2026-12-25T03:01:42.1789950Z Current runner version: '2.338.2'
+03:01:42 ##[group]Runner Image Provisioner
+03:01:42 Hosted Compute Agent
+03:01:42 Version: 20261207.648
+03:01:42 Commit: 28fb6ac5947595b6550f32bd231881ac121b6eb5
+03:01:42 Build Date: 2026-12-07T12:11:09Z
+03:01:42 Worker ID: {8cc8eed2-e491-4bc3-8f3c-01212cc9d2fc}
+03:01:42 Region: eastus2
+03:01:42 Cloud: Azure
+03:01:42 ##[endgroup]
+03:01:42 ##[group]Operating System
+03:01:42 Ubuntu
+03:01:42 26.04.1
+03:01:42 LTS
+03:01:42 ##[endgroup]
+03:01:42 ##[group]Runner Image
+03:01:42 Image: ubuntu-26.04
+03:01:42 Version: 20261214.36.1
+03:01:42 Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261214.36/images/ubuntu/Ubuntu2604-Readme.md
+03:01:42 Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261214.36
+03:01:42 ##[endgroup]
+03:01:42 ##[group]GITHUB_TOKEN Permissions
+03:01:42 Contents: read
+03:01:42 Metadata: read
+03:01:42 ##[endgroup]
+03:01:42 Secret source: Actions
+03:01:42 Cache mode: write
+03:01:42 Prepare workflow directory
+03:01:42 Prepare all required actions
+03:01:42 Getting action download info
+03:01:42 Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+03:01:42 Complete job name: live
+03:01:42 ##[group]Run actions/checkout@v4
+03:01:42 with:
+03:01:42   repository: caelum0x/underglass
+03:01:42   token: ***
+03:01:42   ssh-strict: true
+03:01:42   ssh-user: git
+03:01:42   persist-credentials: true
+03:01:42   clean: true
+03:01:42   sparse-checkout-cone-mode: true
+03:01:42   fetch-depth: 1
+03:01:42   fetch-tags: false
+03:01:42   show-progress: true
+03:01:42   lfs: false
+03:01:42   submodules: false
+03:01:42   set-safe-directory: true
+03:01:42   allow-unsafe-pr-checkout: false
+03:01:42 ##[endgroup]
+03:01:43 Syncing repository: caelum0x/underglass
+03:01:43 ##[group]Getting Git version info
+03:01:43 Working directory is '/home/runner/work/underglass/underglass'
+03:01:43 [command]/usr/bin/git version
+03:01:43 git version 2.56.1
+03:01:43 ##[endgroup]
+03:01:43 Temporarily overriding HOME='/home/runner/work/_temp/c6498cc5-8d8b-4700-91e4-68401c6fe8ed' before making global git config changes
+03:01:43 Adding repository directory to the temporary git global config as a safe directory
+03:01:43 [command]/usr/bin/git config --global --add safe.directory /home/runner/work/underglass/underglass
+03:01:43 Deleting the contents of '/home/runner/work/underglass/underglass'
+03:01:43 ##[group]Initializing the repository
+03:01:43 [command]/usr/bin/git init /home/runner/work/underglass/underglass
+03:01:43 hint: Using 'master' as the name for the initial branch. This default branch name
+03:01:43 hint: will change to "main" in Git 3.0. To configure the initial branch name
+03:01:43 hint: to use in all of your new repositories, which will suppress this warning,
+03:01:43 hint: call:
+03:01:43 hint:
+03:01:43 hint: 	git config --global init.defaultBranch <name>
+03:01:43 hint:
+03:01:43 hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+03:01:43 hint: 'development'. The just-created branch can be renamed via this command:
+03:01:43 hint:
+03:01:43 hint: 	git branch -m <name>
+03:01:43 hint:
+03:01:43 hint: Disable this message with "git config set advice.defaultBranchName false"
+03:01:43 Initialized empty Git repository in /home/runner/work/underglass/underglass/.git/
+03:01:43 [command]/usr/bin/git remote add origin https://github.com/caelum0x/underglass
+03:01:43 ##[endgroup]
+03:01:43 ##[group]Disabling automatic garbage collection
+03:01:43 [command]/usr/bin/git config --local gc.auto 0
+03:01:43 ##[endgroup]
+03:01:43 ##[group]Setting up auth
+03:01:43 [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+03:01:43 [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+03:01:43 [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+03:01:43 [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+03:01:43 [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+03:01:43 [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+03:01:43 [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+03:01:43 ##[endgroup]
+03:01:43 ##[group]Fetching the repository
+03:01:43 [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +13aba0c911954845be4712ad59435437159216a5:refs/remotes/origin/main
+03:01:43 From https://github.com/caelum0x/underglass
+03:01:43  * [new ref]         13aba0c911954845be4712ad59435437159216a5 -> origin/main
+03:01:43 ##[endgroup]
+03:01:43 ##[group]Determining the checkout info
+03:01:43 ##[endgroup]
+03:01:43 [command]/usr/bin/git sparse-checkout disable
+03:01:43 [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+03:01:43 ##[group]Checking out the ref
+03:01:43 [command]/usr/bin/git checkout --progress --force -B main refs/remotes/origin/main
+03:01:43 Switched to a new branch 'main'
+03:01:43 branch 'main' set up to track 'origin/main'.
+03:01:43 ##[endgroup]
+03:01:43 [command]/usr/bin/git log -1 --format=%H
+03:01:43 13aba0c911954845be4712ad59435437159216a5
+03:01:43 ##[group]Run bash host/up.sh
+03:01:43 [36;1mbash host/up.sh[0m
+03:01:43 shell: /usr/bin/bash -e {0}
+03:01:43 ##[endgroup]
+03:01:43 kernel 7.0.0-1024-azure, 2 processors, 7 GB
+03:01:43 crw-rw---- 1 root kvm 10, 232 Dec 25 03:01 /dev/kvm
+03:01:43 /dev/root        72G   59G   14G  82% /
+03:04:17 /dev/root        72G   26G   47G  36% /
+03:04:18 virtax-install-linux-x86_64: OK
+03:04:18 Wrote starter cluster config to cluster.toml
+03:04:18 Edit it with your host, then run:
+03:04:18   virtax-install up cluster.toml --dry-run
+03:04:18 123:size = "16GiB"
+03:04:18 virtax-install: the cluster file is cluster.toml, and its state is in ./.virtax-state
+03:04:18 virtax-install: target release 0.1.20 (the host module built on each worker from virtax-host-dkms_0.1.20_all.deb)
+03:04:18 virtax-install: running preflight checks over SSH...
+03:04:21   ok: ctl-0 (runner@10.1.0.57)
+03:04:21   ok: ingress-0 (runner@10.1.0.57)
+03:04:24   ok: worker-0 (runner@10.1.0.57)
+03:04:24   warning: runner@10.1.0.57: the host forwards nothing unless a rule lets it (iptables' FORWARD policy is DROP, as Docker or ufw sets it), so machines reach nothing outside; let them, in Docker's chain for the host's own rules: iptables -I DOCKER-USER -s 10.64.0.0/10 -j ACCEPT; iptables -I DOCKER-USER -d 10.64.0.0/10 -m conntrack --ctstate RELATED,ESTABLISHED -j ACCEPT. Rules added so are gone at the host's next start unless kept (iptables-persistent, or the firewall's own files)
+03:04:24 virtax-install: every node is on one host, a single node: each takes an address of its own from 10.255.255.248/29 (worker 10.255.255.249, ingress 10.255.255.250, control 10.255.255.251); the API is reached at 10.1.0.57:7400
+03:04:25 virtax-install: converging control node 'ctl-0' on runner@10.1.0.57 (control.toml missing, console.env missing, server release not installed, control binaries missing, virtax-control.service inactive, virtax-console.service inactive)...
+03:04:34   virtax-node[control]: downloading virtax-server-linux-x86_64.tar.gz
+03:04:34   virtax-node[control]: the single node's network is made
+03:04:34   virtax-node[control]: virtax-control.service started
+03:04:34   virtax-node[control]: virtax-console.service started
+03:04:34 virtax-install: minting operator API key on 'ctl-0'...
+03:04:34   saved operator API key to ./.virtax-state/api-key
+03:04:34 virtax-install: connected to control plane leader ctl-0
+03:04:34 virtax-install: adding worker node 'worker-0' on runner@10.1.0.57...
+03:05:35   virtax-node[worker]: downloading manifest.json
+03:05:35   virtax-node[worker]: downloading virtax-server-linux-x86_64.tar.gz
+03:05:35   virtax-node[worker]: downloading virtax-host-dkms_0.1.20_all.deb
+03:05:35   virtax-node[worker]: installing virtax-host-dkms_0.1.20_all.deb: DKMS builds the host module for kernel 7.0.0-1024-azure
+03:05:35   virtax-node[worker]: the host module DKMS built for kernel 7.0.0-1024-azure is loaded: ABI 2, source 5b7bd35a4814320595fe3b185d9e370b0499db61b681d5a56c6b6036241926d8
+03:05:35   virtax-node[worker]: warning: kvm_intel has enable_apicv=N and CPU does not advertise posted_intr/vid/vapic_reg/apicv; skipping reload
+03:05:35   virtax-node[worker]: warning: kvm_intel has enable_ipiv=N and CPU does not advertise ipi_virt; skipping IPIv reload
+03:05:35   virtax-node[worker]: this host forwards packets already: left as it is
+03:05:35   virtax-node[worker]: downloading virtax-guest-x86_64.tar.gz
+03:05:35   virtax-node[worker]: the single node's network is already up to date
+03:05:35   virtax-node[worker]: virtax-storage and virtax-worker restarted
+03:05:37   joined worker 'worker-0' to cluster
+03:05:47   worker 'worker-0' is healthy and ready
+03:05:47 virtax-install: adding ingress node 'ingress-0' on runner@10.1.0.57...
+03:05:53   virtax-node[ingress]: downloading virtax-server-linux-x86_64.tar.gz
+03:05:53   virtax-node[ingress]: this host forwards packets already: left as it is
+03:05:53   virtax-node[ingress]: the single node's network is already up to date
+03:05:53   virtax-node[ingress]: virtax-ingress.service started
+03:05:53   joined ingress 'ingress-0' to cluster
+03:05:53 
+03:05:53 Virtax 0.1.20 is up!
+03:05:53   control nodes: 1
+03:05:53   joined learners: 2
+03:05:53   state directory: ./.virtax-state
+03:05:53   operator API key: ./.virtax-state/api-key
+03:05:53   control API for callers: 10.1.0.57:7400
+03:05:53   web console: http://10.255.255.251:7480
+03:05:53 Installing vx 0.1.20 (linux-x86_64)...
+03:05:54 Installed vx to /home/runner/.local/bin/vx
+03:05:54 
+03:05:54 This script checks the archive against the release's SHA256SUMS only. To check where it was built too, with the GitHub CLI:
+03:05:54   curl -fsSLO https://storage.googleapis.com/virtax-releases/releases/0.1.20/vx-linux-x86_64.tar.gz
+03:05:54   gh attestation verify vx-linux-x86_64.tar.gz --repo boxd-sh/virtax --signer-workflow boxd-sh/virtax/.github/workflows/release.yml --source-ref refs/heads/main
+03:05:54 
+03:05:54 Enable shell completions with:
+03:05:54   vx completion --help
+03:05:54 NAME       KIND     ARCHITECTURE  ADDRESS         MEMBERSHIP  PLACEMENT  HEALTH  BUILD             RULES
+03:05:54 ctl-0      control  x86-64        10.255.255.251                                 d9ad17fef3331ffd  5-9
+03:05:54 ingress-0  ingress                10.255.255.250  serving                alive
+03:05:54 worker-0   worker   x86-64        10.255.255.249  serving     included   alive   d9ad17fef3331ffd  5-9
+03:05:54 ##[group]Run bash killers/run.sh
+03:05:54 [36;1mbash killers/run.sh[0m
+03:05:54 shell: /usr/bin/bash -e {0}
+03:05:54 ##[endgroup]
+03:05:54 │ Waiting for the disk dsk_0bcbb578a2e6421e5f9c…
+03:06:00 The disk dsk_0bcbb578a2e6421e5f9c is ready.
+03:06:00 model name	: INTEL(R) XEON(R) PLATINUM 8573C
+03:06:00 microsoft
+03:06:00 kvm_intel.ept Y
+03:06:00 kvm_intel.unrestricted_guest Y
+03:06:00 kvm_intel.enable_apicv N
+03:06:00 kvm_intel.nested Y
+03:06:00 
+03:06:00 === machine mch_f47f29895f137f3c03cd
+03:06:05 answers from inside: yes after 10 s at least
+03:06:05 Linux version 6.18.66 (virtax@virtax) (gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0, GNU ld (GNU Binutils for Ubuntu) 2.42) #1 SMP PREEMPT_DYNAMIC Mon Nov 30 11:54:05 UTC 2026
+03:06:05 00001000-0009fbff : System RAM
+03:06:05 00100000-7fffffff : System RAM
+03:06:05   1c200000-1d786f07 : Kernel code
+03:06:05   1d800000-1e046fff : Kernel rodata
+03:06:05   1e200000-1e52453f : Kernel data
+03:06:05   1eeed000-1effffff : Kernel bss
+03:06:05 
+03:06:05 === K1 list
+03:06:05 virtax-mch_f47f29895f137f3c03cd region-1 own=mch_f47f29895f137f3c03cd.18f4603baae32069 size=2147483648 held_pages=31858 away=0 taken=1
+03:06:05 first memory name: virtax-mch_f47f29895f137f3c03cd
+03:06:05 
+03:06:05 === K1 kernel banner from outside
+03:06:05 own layer: runs=41 sum=130490368 region_size=2147483648
+03:06:05 read 130490368 bytes in 0.090s, hits=7
+03:06:05   offset=0x1d8000a0 b'Linux version 6.18.66 (virtax@virtax) (gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0, GNU ld (GNU Binutils for Ubuntu) 2.4'
+03:06:05   offset=0x1d9c8820 b'Linux version 6.18.66 (virtax@virtax) (gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0, GNU ld (GNU Binutils for Ubuntu) 2.4'
+03:06:05   offset=0x1ed2fba0 b'Linux version 6.18.66 (virtax@virtax) (gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0, GNU ld (GNU Binutils for Ubuntu) 2.4'
+03:06:05   offset=0x1ed38b98 b'Linux version 6.18.66 (virtax@virtax) (gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0, GNU ld (GNU Binutils for Ubuntu) 2.4'
+03:06:05   offset=0x1ed55ba0 b'Linux version 6.18.66 (virtax@virtax) (gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0, GNU ld (GNU Binutils for Ubuntu) 2.4'
+03:06:05   offset=0x1ed62b98 b'Linux version 6.18.66 (virtax@virtax) (gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0, GNU ld (GNU Binutils for Ubuntu) 2.4'
+03:06:05   offset=0x1ef06aa0 b'Linux version 6.18.66 (virtax@virtax) (gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0, GNU ld (GNU Binutils for Ubuntu) 2.4'
+03:06:05 
+03:06:05 
+03:06:05 real	0m0.128s
+03:06:05 user	0m0.076s
+03:06:05 sys	0m0.051s
+03:06:05 === K1 a mark written inside, found from outside
+03:06:05 UGMARK1798167965892677460
+03:06:06 own layer: runs=41 sum=130514944 region_size=2147483648
+03:06:06 read 130514944 bytes in 0.073s, hits=8
+03:06:06   offset=0x24ed06a b'UGMARK1798167965892677460 > /dev/shm/x; cat /dev/shm/x'
+03:06:06   offset=0x11c1d000 b'UGMARK1798167965892677460\n'
+03:06:06   offset=0x1ec27699 b'UGMARK1798167965892677460 > /dev/shm/x; cat /dev/shm/x'
+03:06:06   offset=0x1ec4bd20 b'UGMARK1798167965892677460\n'
+03:06:06   offset=0x1ec4dd17 b'UGMARK1798167965892677460\n'
+03:06:06   offset=0x1ed05699 b'UGMARK1798167965892677460 > /dev/shm/x; cat /dev/shm/x'
+03:06:06   offset=0x1ed285a5 b'UGMARK1798167965892677460 > /dev/shm/x; cat /dev/shm/x'
+03:06:06   offset=0x1ed28d44 b'UGMARK1798167965892677460 > /dev/shm/x; cat /dev/shm/x'
+03:06:06 
+03:06:06 
+03:06:06 real	0m0.109s
+03:06:06 === K2 a fork and what it writes
+03:06:06 user	0m0.060s
+03:06:06 sys	0m0.049s
+03:06:07 The point pnt_e21613ad39faf09fac6f is ready.
+03:06:07 The disk dsk_6191165cc9d3edb2d5dc is ready.
+03:06:07 │ Creating machine mch_a4702d18a21facc9a333
+03:06:07 fork mch_a4702d18a21facc9a333
+03:06:17 
+03:06:17 === after 10 s
+03:06:17 virtax-mch_a4702d18a21facc9a333 region-2 own=mch_a4702d18a21facc9a333.18f4603d52aaeb93 size=2147483648 held_pages=933 away=0 taken=1
+03:06:17 virtax-mch_f47f29895f137f3c03cd region-1 own=mch_f47f29895f137f3c03cd.18f4603cedec30cb size=2147483648 held_pages=698 away=0 taken=1
+03:07:07 
+03:07:07 === after 60 s
+03:07:07 virtax-mch_a4702d18a21facc9a333 region-2 own=mch_a4702d18a21facc9a333.18f4603d52aaeb93 size=2147483648 held_pages=1053 away=0 taken=1
+03:07:07 virtax-mch_f47f29895f137f3c03cd region-1 own=mch_f47f29895f137f3c03cd.18f4603cedec30cb size=2147483648 held_pages=798 away=0 taken=1
+03:07:07 
+03:07:07 === a fork at work
+03:07:08 virtax-mch_a4702d18a21facc9a333 region-2 own=mch_a4702d18a21facc9a333.18f4603d52aaeb93 size=2147483648 held_pages=17536 away=0 taken=1
+03:07:08 virtax-mch_f47f29895f137f3c03cd region-1 own=mch_f47f29895f137f3c03cd.18f4603cedec30cb size=2147483648 held_pages=798 away=0 taken=1
+03:07:08 
+03:07:08 === versions
+03:07:08 vx 0.1.20, built from 29f53836edd998a25ee6ca6dd8ad66c9b3f6311c.
+03:07:08 # Where the host downloads Virtax from, and which version. Left out: the official
+03:07:08 # releases, the newest one.
+03:07:08 [release]
+03:07:08 url = "https://storage.googleapis.com/virtax-releases"
+03:07:08 # "latest", or a release such as "0.1.13".
+03:07:08 version = "latest"
+03:07:08 ##[group]Run sudo journalctl --no-pager -n 60 -u 'virtax-*' | cut -c1-220 || true
+03:07:08 [36;1msudo journalctl --no-pager -n 60 -u 'virtax-*' | cut -c1-220 || true[0m
+03:07:08 shell: /usr/bin/bash -e {0}
+03:07:08 ##[endgroup]
+03:07:08 Dec 25 03:06:07 runnervmee2he virtax-worker[6022]: 2026-12-25T03:06:07.668235Z  INFO virtax_worker::link: granted a segment question=125 layer=disk layer lyr_d82db01c9db6d4995cbd on=local at=536870912
+03:07:08 Dec 25 03:06:07 runnervmee2he virtax-worker[6022]: 2026-12-25T03:06:07.670123Z  INFO virtax_worker::link: answered a point's state question=126 point=pnt_e21613ad39faf09fac6f segments=1
+03:07:08 Dec 25 03:06:07 runnervmee2he virtax-worker[5973]: 2026-12-25T03:06:07.670073Z  INFO virtax.storage.order{otel.name="virtax.storage.order" virtax.storage.order="save"}: virtax_storage::engine::memory: a layer of memory i
+03:07:08 Dec 25 03:06:07 runnervmee2he virtax-worker[6022]: 2026-12-25T03:06:07.671798Z  INFO virtax_worker::link: answered a layer of memory question=127 layer=mch_f47f29895f137f3c03cd.18f4603baae32069 segments=2
+03:07:08 Dec 25 03:06:07 runnervmee2he virtax-worker[5973]: 2026-12-25T03:06:07.672544Z  INFO virtax.storage.order{otel.name="virtax.storage.order" virtax.storage.order="save"}: virtax_storage::orders: saved layer=mch_f47f29895f1
+03:07:08 Dec 25 03:06:07 runnervmee2he virtax-ingress[6455]: 2026-12-25T03:06:07.676458Z  INFO virtax_ingress::cluster: learned the cluster's state at=44 hosts=0 gateways=0 zones=0 machines=1
+03:07:08 Dec 25 03:06:07 runnervmee2he virtax-ingress[6455]: 2026-12-25T03:06:07.676524Z  INFO virtax_network::network: an apply took long, and held the network's lock as long: its maps, its routes and addresses, its nft, its con
+03:07:08 Dec 25 03:06:07 runnervmee2he virtax-ingress[6455]: 2026-12-25T03:06:07.677311Z  INFO virtax_ingress::public: the packet programs carry the public ports public=0 nets=1 hosts=2
+03:07:08 Dec 25 03:06:07 runnervmee2he virtax-ingress[6455]: 2026-12-25T03:06:07.680997Z  INFO virtax_ingress::cluster: learned the cluster's state at=45 hosts=0 gateways=0 zones=0 machines=1
+03:07:08 Dec 25 03:06:07 runnervmee2he virtax-ingress[6455]: 2026-12-25T03:06:07.687726Z  INFO virtax_network::network: an apply took long, and held the network's lock as long: its maps, its routes and addresses, its nft, its con
+03:07:08 Dec 25 03:06:07 runnervmee2he virtax-ingress[6455]: 2026-12-25T03:06:07.687750Z  INFO virtax_ingress::public: the packet programs carry the public ports public=0 nets=1 hosts=2
+03:07:08 Dec 25 03:06:07 runnervmee2he virtax-ingress[6455]: 2026-12-25T03:06:07.692972Z  INFO virtax_ingress::public: the packet programs carry the public ports public=0 nets=1 hosts=2
+03:07:08 Dec 25 03:06:07 runnervmee2he virtax-ingress[6455]: 2026-12-25T03:06:07.700435Z  INFO virtax_ingress::cluster: learned the cluster's state at=46 hosts=0 gateways=0 zones=0 machines=1
+03:07:08 Dec 25 03:06:07 runnervmee2he virtax-ingress[6455]: 2026-12-25T03:06:07.706067Z  INFO virtax_ingress::public: the packet programs carry the public ports public=0 nets=1 hosts=2
+03:07:08 Dec 25 03:06:07 runnervmee2he virtax-ingress[6455]: 2026-12-25T03:06:07.712928Z  INFO virtax_ingress::cluster: learned the cluster's state at=47 hosts=0 gateways=0 zones=0 machines=2
+03:07:08 Dec 25 03:06:07 runnervmee2he virtax-worker[6022]: 2026-12-25T03:06:07.716464Z  INFO virtax.machine{otel.name="virtax.machine.carry_on" virtax.machine.id=mch_a4702d18a21facc9a333 virtax.point.id=pnt_e21613ad39faf09fac6f 
+03:07:08 Dec 25 03:06:07 runnervmee2he virtax-worker[5973]: 2026-12-25T03:06:07.716924Z  INFO virtax_storage::orders: ordered order=Fetch { point: PointId("pnt_e21613ad39faf09fac6f"), seen: false }
+03:07:08 Dec 25 03:06:07 runnervmee2he virtax-worker[6022]: 2026-12-25T03:06:07.717083Z  INFO virtax_worker::link: answered a point's state question=129 point=pnt_e21613ad39faf09fac6f segments=1
+03:07:08 Dec 25 03:06:07 runnervmee2he virtax-worker[5973]: 2026-12-25T03:06:07.717334Z  INFO virtax.storage.order{otel.name="virtax.storage.order" virtax.storage.order="fetch"}: virtax_storage::engine::state: a point's state was
+03:07:08 Dec 25 03:06:07 runnervmee2he virtax-worker[6022]: 2026-12-25T03:06:07.717564Z  INFO virtax_worker::link: told fetched point="pnt_e21613ad39faf09fac6f" bytes=33285
+03:07:08 Dec 25 03:06:07 runnervmee2he virtax-worker[6022]: 2026-12-25T03:06:07.717615Z  INFO virtax.machine{otel.name="virtax.machine.carry_on" virtax.machine.id=mch_a4702d18a21facc9a333 virtax.point.id=pnt_e21613ad39faf09fac6f 
+03:07:08 Dec 25 03:06:07 runnervmee2he virtax-worker[5973]: 2026-12-25T03:06:07.717681Z  INFO virtax_storage::orders: ordered order=Warm { volume: VolumeName("dsk_6191165cc9d3edb2d5dc"), until_resumed: false }
+03:07:08 Dec 25 03:06:07 runnervmee2he virtax-worker[6022]: 2026-12-25T03:06:07.719272Z  INFO virtax_worker::link: answered a volume question=130 volume=dsk_6191165cc9d3edb2d5dc layers=3 segments=5
+03:07:08 Dec 25 03:06:07 runnervmee2he virtax-worker[5973]: 2026-12-25T03:06:07.722001Z  INFO virtax.storage.order{otel.name="virtax.storage.order" virtax.storage.order="warm"}: virtax_storage::engine::engine: a volume is warm vo
+03:07:08 Dec 25 03:06:07 runnervmee2he virtax-worker[6022]: 2026-12-25T03:06:07.722148Z  INFO virtax_worker::link: told warm volume="dsk_6191165cc9d3edb2d5dc" live="lyr_f1709da91c22b27297cf"
+03:07:08 Dec 25 03:06:07 runnervmee2he virtax-ingress[6455]: 2026-12-25T03:06:07.724082Z  INFO virtax_network::network: an apply took long, and held the network's lock as long: its maps, its routes and addresses, its nft, its con
+03:07:08 Dec 25 03:06:07 runnervmee2he virtax-ingress[6455]: 2026-12-25T03:06:07.724104Z  INFO virtax_ingress::public: the packet programs carry the public ports public=0 nets=2 hosts=2
+03:07:08 Dec 25 03:06:07 runnervmee2he virtax-worker[6022]: 2026-12-25T03:06:07.730118Z  INFO virtax_network::network: an apply took long, and held the network's lock as long: its maps, its routes and addresses, its nft, its conn
+03:07:08 Dec 25 03:06:07 runnervmee2he virtax-worker[6022]: 2026-12-25T03:06:07.730231Z  INFO virtax_worker::work: every net is routed but one whose tap is not made yet; it is routed once its machine's vmm has made it tap=virtax-
+03:07:08 Dec 25 03:06:07 runnervmee2he virtax-worker[6022]: 2026-12-25T03:06:07.745251Z  INFO virtax.machine{otel.name="virtax.machine.carry_on" virtax.machine.id=mch_a4702d18a21facc9a333 virtax.point.id=pnt_e21613ad39faf09fac6f 
+03:07:08 Dec 25 03:06:07 runnervmee2he virtax-worker[5973]: 2026-12-25T03:06:07.771312Z  INFO grpc.server{otel.name=virtax.storage.Storage/Attach otel.kind="server" rpc.system="grpc" rpc.service="virtax.storage.Storage" rpc.metho
+03:07:08 Dec 25 03:06:07 runnervmee2he virtax-worker[5973]: 2026-12-25T03:06:07.771767Z  INFO virtax_storage::blocks: the vmm connected volume=dsk_6191165cc9d3edb2d5dc pid=6610
+03:07:08 Dec 25 03:06:07 runnervmee2he virtax-worker[5973]: 2026-12-25T03:06:07.774378Z  INFO virtax_storage::vhost: the vmm's region of what is in flight is taken queues=1 size=256
+03:07:08 Dec 25 03:06:07 runnervmee2he virtax-worker[6022]: 2026-12-25T03:06:07.777351Z  INFO virtax.machine{otel.name="virtax.machine.carry_on" virtax.machine.id=mch_a4702d18a21facc9a333 virtax.point.id=pnt_e21613ad39faf09fac6f 
+03:07:08 Dec 25 03:06:07 runnervmee2he virtax-ingress[6455]: 2026-12-25T03:06:07.782797Z  INFO virtax_ingress::cluster: learned the cluster's state at=48 hosts=0 gateways=0 zones=0 machines=2
+03:07:08 Dec 25 03:06:07 runnervmee2he virtax-worker[6022]: 2026-12-25T03:06:07.787886Z  INFO virtax.machine.alter{otel.name="virtax.machine.alter" virtax.machine.id=mch_a4702d18a21facc9a333 virtax.raft.position=47}: virtax_worke
+03:07:08 Dec 25 03:06:07 runnervmee2he virtax-worker[6022]: 2026-12-25T03:06:07.787901Z  INFO virtax.machine.alter{otel.name="virtax.machine.alter" virtax.machine.id=mch_a4702d18a21facc9a333 virtax.raft.position=47}: virtax_worke
+03:07:08 Dec 25 03:06:07 runnervmee2he virtax-worker[5973]: 2026-12-25T03:06:07.788687Z  INFO virtax_storage::orders: ordered order=Grow { volume: VolumeName("dsk_6191165cc9d3edb2d5dc"), size: 10737418240 }
+03:07:08 Dec 25 03:06:07 runnervmee2he virtax-ingress[6455]: 2026-12-25T03:06:07.792144Z  INFO virtax_network::network: an apply took long, and held the network's lock as long: its maps, its routes and addresses, its nft, its con
+03:07:08 Dec 25 03:06:07 runnervmee2he virtax-ingress[6455]: 2026-12-25T03:06:07.792172Z  INFO virtax_ingress::public: the packet programs carry the public ports public=0 nets=2 hosts=2
+03:07:08 Dec 25 03:06:07 runnervmee2he virtax-worker[6022]: 2026-12-25T03:06:07.800206Z  INFO virtax_network::network: an apply took long, and held the network's lock as long: its maps, its routes and addresses, its nft, its conn
+03:07:08 Dec 25 03:06:07 runnervmee2he virtax-worker[6022]: 2026-12-25T03:06:07.829303Z  INFO virtax_worker::work: a spare vmm is started socket=/run/virtax/vmm/vmm.18f4603d5747b77a.sock
+03:07:08 Dec 25 03:06:07 runnervmee2he virtax-ingress[6455]: 2026-12-25T03:06:07.885504Z  INFO virtax_ingress::cluster: learned the cluster's state at=49 hosts=0 gateways=0 zones=0 machines=2
+03:07:08 Dec 25 03:06:07 runnervmee2he virtax-worker[6022]: 2026-12-25T03:06:07.887524Z  INFO virtax_worker::link: granted a segment question=134 layer=disk layer lyr_f1709da91c22b27297cf on=local at=603979776
+03:07:08 Dec 25 03:06:07 runnervmee2he virtax-worker[6022]: 2026-12-25T03:06:07.891762Z  INFO virtax_worker::inside: init began what the machine runs machine=mch_a4702d18a21facc9a333 began="mch_a4702d18a21facc9a333" tries=1 took_
+03:07:08 Dec 25 03:06:07 runnervmee2he virtax-ingress[6455]: 2026-12-25T03:06:07.894237Z  INFO virtax_network::network: an apply took long, and held the network's lock as long: its maps, its routes and addresses, its nft, its con
+03:07:08 Dec 25 03:06:07 runnervmee2he virtax-ingress[6455]: 2026-12-25T03:06:07.894264Z  INFO virtax_ingress::public: the packet programs carry the public ports public=0 nets=2 hosts=2
+03:07:08 Dec 25 03:06:07 runnervmee2he virtax-worker[6022]: 2026-12-25T03:06:07.895413Z  INFO virtax_worker::services::hooks: the guest services were told machine=mch_a4702d18a21facc9a333 moment="HOOK_AFTER_START_FROM_POINT" answ
+03:07:08 Dec 25 03:06:12 runnervmee2he virtax-worker[6022]: 2026-12-25T03:06:12.900774Z  INFO virtax_worker::work: the packet programs dropped packets since the last look drops=not-ipv4=15
+03:07:08 Dec 25 03:06:15 runnervmee2he virtax-worker[5973]: 2026-12-25T03:06:15.489803Z  INFO virtax_storage::engine::disk: chunks volume=dsk_0bcbb578a2e6421e5f9c layer=image-110eb7328fd5fe79e6ffe98b-n1 fetched=5 found=0 pool_byt
+03:07:08 Dec 25 03:06:17 runnervmee2he virtax-worker[6022]: 2026-12-25T03:06:17.904118Z  INFO virtax_worker::work: the packet programs dropped packets since the last look drops=not-ipv4=2
+03:07:08 Dec 25 03:06:22 runnervmee2he virtax-worker[6022]: 2026-12-25T03:06:22.909967Z  INFO virtax_worker::work: the packet programs dropped packets since the last look drops=not-ipv4=1
+03:07:08 Dec 25 03:06:34 runnervmee2he virtax-control[3249]: 2026-12-25T03:06:34.131433Z  INFO virtax_control::sizes: sizes allocated_in_arenas_bytes=3249936 allocated_mapped_bytes=26529792 allocated_free_bytes=1218800 state_rows
+03:07:08 Dec 25 03:06:37 runnervmee2he virtax-worker[6022]: 2026-12-25T03:06:37.916413Z  INFO virtax_worker::work: the packet programs dropped packets since the last look drops=not-ipv4=2
+03:07:08 Dec 25 03:06:37 runnervmee2he virtax-worker[6022]: 2026-12-25T03:06:37.916604Z  INFO virtax_worker::link: ordering the storage server order=Local
+03:07:08 Dec 25 03:06:37 runnervmee2he virtax-worker[5973]: 2026-12-25T03:06:37.916858Z  INFO virtax_storage::orders: ordered order=Local
+03:07:08 Dec 25 03:06:37 runnervmee2he virtax-worker[6022]: 2026-12-25T03:06:37.918226Z  INFO virtax_worker::link: told the layers kept locally layers=4
+03:07:08 Dec 25 03:06:37 runnervmee2he virtax-ingress[6455]: 2026-12-25T03:06:37.923498Z  INFO virtax_ingress::cluster: learned the cluster's state at=50 hosts=0 gateways=0 zones=0 machines=2
+03:07:08 Dec 25 03:06:37 runnervmee2he virtax-ingress[6455]: 2026-12-25T03:06:37.928172Z  INFO virtax_ingress::public: the packet programs carry the public ports public=0 nets=2 hosts=2
+03:07:08 Dec 25 03:07:07 runnervmee2he virtax-worker[6022]: 2026-12-25T03:07:07.942598Z  INFO virtax_worker::work: the packet programs dropped packets since the last look drops=not-ipv4=1
+03:07:08 Post job cleanup.
+03:07:08 [command]/usr/bin/git version
+03:07:08 git version 2.56.1
+03:07:08 Temporarily overriding HOME='/home/runner/work/_temp/ed423898-ebc6-47cf-a683-794d967a5f1f' before making global git config changes
+03:07:08 Adding repository directory to the temporary git global config as a safe directory
+03:07:08 [command]/usr/bin/git config --global --add safe.directory /home/runner/work/underglass/underglass
+03:07:08 [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+03:07:08 [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+03:07:08 [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+03:07:08 http.https://github.com/.extraheader
+03:07:08 [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+03:07:08 [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+03:07:09 [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+03:07:09 [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+03:07:09 Cleaning up orphan processes
+03:07:09 ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
