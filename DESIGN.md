@@ -1,12 +1,15 @@
 # Underglass
 
-Written 2026-12-25. Virtax source at commit bf3935b. Nothing below has run on virtax yet.
+Written 2026-12-25, before the build. Virtax source at commit bf3935b.
 
 ## One sentence
 
 Underglass reads every running virtax machine on a worker from outside, without running one instruction in it
-or pausing it, and finds hidden processes, patched kernel code and planted secrets, at a cost that follows what
-each machine wrote and not how much RAM it has.
+or asking it to pause, and finds hidden processes, patched kernel code and planted secrets, at a cost that
+follows what each machine wrote and not how much RAM it has.
+
+This was the plan. Patched kernel code and planted secrets were not built: [FEATURES.md](FEATURES.md) says what
+was, and the README, the film and the hand-in claim only that.
 
 ## Why this one
 

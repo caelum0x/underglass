@@ -1,6 +1,6 @@
 # Underglass: feature map
 
-State on 25 December, after the core, daemon and objects branches were joined on `main`.
+State on 25 December, after the core, daemon and objects branches were joined on `main`. The pictures of the rows marked proven or dump are in `docs/pictures/`, drawn from `media/recordings/`.
 
 - **proven**: checked on a real virtax machine by a workflow (`live`, `daemon` or `objects`).
 - **dump**: checked only on a copy of a real machine's memory.

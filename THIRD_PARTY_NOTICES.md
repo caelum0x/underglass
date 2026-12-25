@@ -47,3 +47,10 @@ programs and requests are read the way the kernel's sources describe them (Linux
 | clap_complete, clap_mangen, roff | MIT OR Apache-2.0 |
 | toml | MIT OR Apache-2.0 |
 | seccompiler (Linux only) | Apache-2.0 OR BSD-3-Clause |
+
+## Typefaces in the pictures and the film
+
+`brand/*.png`, `docs/pictures/*.png` and `media/underglass.mp4` are set in Inter and JetBrains Mono,
+both under the SIL Open Font License 1.1. The font files are not in this repository:
+`media/lib/fonts.mjs` fetches them from npm (`@fontsource-variable/inter@5.3.2`,
+`@fontsource/jetbrains-mono@5.3.1`) when the pictures are drawn.

@@ -24,6 +24,7 @@ mch_52a9195976d08d4338b7    source    1d9d41f9  -         3.3 MiB    0 B  0s    
 └ mch_f48f471408df4911b0b4  f2        1d9d41f9  captured  5.5 MiB    0 B  0s       66.9ms  0      1
 mch_fed7d56abcb8a30504ff    other     75e989d5  -         119.7 MiB  0 B  0s       45.1ms  0      1
 
+pages written: f1 50726, f3 1078; scan of f1 took 99.435586 ms, 41144320 bytes read
   NOTICE  out-of-memory: Out of memory: Killed process 65 (tail) total-vm:956856kB, anon-rss:953952kB, file-rss:12kB, shmem-rss:0kB, UID:0 pgtables:1916kB oom_score_adj:0
 PASS  systemd runs the service
 PASS  and runs with the edited file

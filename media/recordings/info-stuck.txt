@@ -11,4 +11,4 @@ command line  console=ttyS0 quiet panic=-1 root=/dev/pmem0 rootfstype=erofs root
 kernel code   physical 0x3b000000, slid by 0x4600000
 page table    0x3d030000, 4 levels
 own layer     2.0 GiB
-found in      0.8 ms, 1.9 MiB read in 485 calls
+found in      1.2 ms, 1.9 MiB read in 485 calls

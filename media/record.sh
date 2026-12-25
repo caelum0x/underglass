@@ -48,6 +48,13 @@ head_of daemon.txt "the daemon on a real virtax host: its proof's own output" $d
     log $daemon | grep -E '^(PASS|FAIL|PROVEN|daemon resident)'
 } >>"$out/daemon.txt"
 
+head_of quarantine.txt "what quarantine prints: the daemon proof's output" $daemon
+log $daemon | grep -m1 -A6 '^# Not run for you' >>"$out/quarantine.txt"
+head_of events.txt "every event of the daemon proof, as number, event, machine, signal" $daemon
+log $daemon | grep -E '^[0-9]+ (came|scan-failed|scan-recovered|captured|notice) mch_' >>"$out/events.txt"
+head_of metrics.txt "some of what metrics printed at the end of the daemon proof" $daemon
+log $daemon | grep -E '^underglass_[a-z_]+(\{[^}]*\})? [0-9.]+$' >>"$out/metrics.txt"
+
 head_of objects.txt "processes, modules, programs and waits on a real virtax host: the proof's own output" $objects
 log $objects | grep -E '^(PASS|FAIL|PROVEN|[0-9]+ processes were started|outside: )' | cut -c1-200 >>"$out/objects.txt"
 
@@ -81,6 +88,7 @@ record hidden.txt "the same copy" hidden hidden.mem
 record scan-hidden.txt "the same copy" scan hidden.mem
 record hidden-clean.txt "the machine as it was" hidden machine.mem
 record proc.txt "one process of the machine as it was" proc machine.mem 67
+record log-stuck.txt "the end of its kernel log" log --last 8 stuck.mem
 record lsmod.txt "its modules" lsmod machine.mem
 record bpf.txt "its BPF programs" bpf machine.mem
 echo "recordings in $out"
