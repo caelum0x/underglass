@@ -1,0 +1,13 @@
+[package]
+name = "ug-mem"
+description = "Guest physical memory of a virtax machine or of a dump, read from outside"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+serde.workspace = true
+thiserror.workspace = true
+ug-abi.workspace = true

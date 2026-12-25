@@ -1,0 +1,15 @@
+[package]
+name = "ug-session"
+description = "Opening a target and attaching to its kernel, shared by every command"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+thiserror.workspace = true
+ug-abi.workspace = true
+ug-kernel.workspace = true
+ug-mem.workspace = true
+ug-profile.workspace = true
