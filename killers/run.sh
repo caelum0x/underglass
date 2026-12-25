@@ -9,6 +9,8 @@ say "machine $M"; up=no; for i in $(seq 8); do timeout 15 vx machine exec "$M" -
 [ $up = yes ] || { say "its own log"; timeout 20 vx machine logs "$M" | tail -80; say "its state"; timeout 20 vx machine get "$M" --json | jq . | head -60; say "the processes"; ps ax -o pid,etime,pcpu,stat,args | grep -iE "virtax|vmm|kvm" | grep -v grep | cut -c1-200
   say "what the host kernel says"; sudo dmesg | tail -25; say "worker's journal around the start"; sudo journalctl --no-pager -u 'virtax-worker*' -n 120 | cut -c1-260
   say "K1 without a talking machine"; timeout 60 sudo python3 -I killers/k1.py list; m=$(timeout 60 sudo python3 -I killers/k1.py list | awk 'NF && !/^#/ {print $1; exit}'); time timeout 120 sudo python3 -I killers/k1.py scan "$m"; say "the machine's own log, read from outside"; timeout 120 sudo python3 -I killers/k1.py log "$m"
+  say "the start program's own words"; timeout 120 sudo python3 -I killers/k1.py near "$m" "INFO virtax" "WARN virtax" "ERROR virtax" "starting the library" "virtax-init: " "cannot load the lib" "panicked at" "traps: " "segfault"
+  say "the console as the host keeps it"; timeout 15 script -qc "timeout 8 vx machine console $M" /dev/null < /dev/null | tail -30
   say "is it working or waiting"; for i in 1 2 3; do sudo python3 -I killers/k1.py list; sleep 4; done; p=$(pgrep -f "virtax-vmm" | while read -r x; do sudo ls -l /proc/$x/fd 2>/dev/null | grep -q kvm-vcpu && echo $x; done | head -1); top -H -b -n1 -p "$p" | tail -12; exit 3; }
 vx machine exec "$M" -- cat /proc/version; vx machine exec "$M" -- sh -c 'grep -iE "kernel|system ram" /proc/iomem'
 say "K1 list"; k list | tee list.txt; mem=$(k list | awk 'NF && !/^#/ {print $1; exit}'); echo "first memory name: $mem"

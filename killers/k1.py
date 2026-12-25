@@ -98,6 +98,24 @@ def log(fd, found, reach=1 << 18):
                     print("  ", line.decode()[:200])
 
 
+def near(fd, found, needles, before=300, after=900):
+    """Prints the readable text around every place where one of the words stands, at most twelve places a word."""
+    for r in found:
+        places = {n: [] for n in needles}
+        for start, size in holds(fd, r.own):
+            for at in range(start, start + size, 1 << 22):
+                data = read(fd, r.region, at, min(1 << 22, start + size - at))
+                for n in needles:
+                    i = data.find(n)
+                    while i >= 0:
+                        places[n].append((at + i, data[max(0, i - before): i + after]))
+                        i = data.find(n, i + len(n))
+        for n, hits in places.items():
+            print(f"--- {n.decode()!r}: {len(hits)} places")
+            for spot, data in hits[:12]:
+                print(f"  0x{spot:x}: " + " | ".join(t.decode() for t in re.findall(rb"[\x20-\x7e]{5,}", data))[:700])
+
+
 def main():
     fd = os.open("/dev/virtax-control", os.O_RDWR)
     found = regions(fd)
@@ -107,6 +125,8 @@ def main():
                   f"size={r.size} held_pages={r.held} away={r.away} taken={r.taken}")
         return
     want = sys.argv[2].encode()
+    if sys.argv[1] == "near":
+        return near(fd, [r for r in found if want in (r.memory, r.region)], [n.encode() for n in sys.argv[3:]])
     if sys.argv[1] == "log":
         return log(fd, [r for r in found if want in (r.memory, r.region)])
     needle = sys.argv[3].encode() if len(sys.argv) > 3 else b"Linux version "
