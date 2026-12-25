@@ -1,0 +1,17 @@
+[package]
+name = "ug-objects"
+description = "What runs inside a virtax machine, read from outside: processes, modules, programs, waits"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+clap.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+ug-kernel.workspace = true
+ug-mem.workspace = true
+ug-profile.workspace = true
+ug-session.workspace = true
