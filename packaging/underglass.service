@@ -1,0 +1,46 @@
+[Unit]
+Description=Underglass: reads every virtax machine of this worker from outside
+Documentation=man:underglass(1)
+After=multi-user.target
+ConditionPathExists=/dev/virtax-control
+
+[Service]
+Type=exec
+ExecStart=@BIN@ daemon --config @CONFIG@
+Restart=on-failure
+RestartSec=2
+RuntimeDirectory=underglass
+RuntimeDirectoryMode=0700
+StateDirectory=underglass
+StateDirectoryMode=0700
+UMask=0077
+LimitCORE=0
+
+# Root only to open the module's device (mode 0600, root's): no capability at all.
+CapabilityBoundingSet=
+AmbientCapabilities=
+NoNewPrivileges=yes
+DevicePolicy=closed
+DeviceAllow=/dev/virtax-control rw
+PrivateNetwork=yes
+RestrictAddressFamilies=AF_UNIX
+IPAddressDeny=any
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+ProtectProc=invisible
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+SystemCallArchitectures=native
+
+[Install]
+WantedBy=multi-user.target

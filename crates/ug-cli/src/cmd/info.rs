@@ -3,7 +3,7 @@ use ug_kernel::{Bases, Identity};
 use ug_mem::Stats;
 use ug_session::{Session, Target};
 
-use super::Result;
+use super::{Exit, Result};
 use crate::output;
 
 #[derive(Serialize)]
@@ -62,5 +62,5 @@ pub fn run(session: &Session, target: &str, json: bool) -> Result {
     ] {
         output::line(&output::printable(&text))?;
     }
-    Ok(())
+    Ok(Exit::Clean)
 }

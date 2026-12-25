@@ -1,0 +1,26 @@
+[package]
+name = "ug-daemon"
+description = "The daemon of Underglass: follows every machine of a worker and reports each finding once"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+libc.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+thiserror.workspace = true
+toml = "1.2"
+ug-abi.workspace = true
+ug-kernel.workspace = true
+ug-mem.workspace = true
+ug-session.workspace = true
+
+[target.'cfg(target_os = "linux")'.dependencies]
+seccompiler = "0.5"
+
+[dev-dependencies]
+ug-session.workspace = true

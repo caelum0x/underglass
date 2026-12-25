@@ -1,0 +1,40 @@
+# Underglass. Every setting here is at its default; `underglass config check` says what is wrong
+# with a file and `underglass config show` what is in force.
+
+# Kernel profiles used before the built-in ones, as absolute paths.
+profiles = []
+
+[daemon]
+# Owner only: who can speak to it learns what runs in every machine.
+socket = "/run/underglass/underglass.sock"
+# What the daemon knows. A restart loses nothing and tells nothing twice.
+state = "/var/lib/underglass/state.json"
+# Refuse every system call the daemon does not need, and every ioctl but the three that read.
+sandbox = true
+
+[source]
+# "virtax": the running machines of this worker. "dumps": a folder of memory dumps (NAME.mem),
+# named by `directory`.
+kind = "virtax"
+device = "/dev/virtax-control"
+
+[scan]
+# How often the machines are listed, in milliseconds.
+tick_ms = 1000
+# No machine is scanned twice within this many seconds, however much it writes.
+min_interval_s = 5
+# Every machine is scanned at least this often: a page written a second time does not show.
+max_interval_s = 120
+# Pages a machine must write anew to be scanned before that (256 pages are 1 MiB).
+written_pages = 256
+# Machines scanned at the same time.
+workers = 2
+# Scans in a row a finding must be missing before it is called gone.
+clear_after = 2
+# How long what is known of a machine that went is kept, in seconds.
+keep_gone_s = 86400
+
+[metrics]
+# Add `file = "/var/lib/node_exporter/underglass.prom"` to keep the numbers in Prometheus text
+# form for a textfile collector (the service unit must let the daemon write there). The daemon
+# opens no network port; `underglass metrics` prints the same.

@@ -24,6 +24,7 @@ mod linux {
     use ug_session::Session;
 
     use super::Result;
+    use crate::cmd::Exit;
     use crate::output;
 
     #[derive(Serialize)]
@@ -59,8 +60,14 @@ mod linux {
                 }
             })
             .collect();
+        let exit = if machines.iter().any(|m| m.unknown.is_some()) {
+            Exit::Incomplete
+        } else {
+            Exit::Clean
+        };
         if json {
-            return output::json(&machines);
+            output::json(&machines)?;
+            return Ok(exit);
         }
         if machines.is_empty() {
             return output::line("no machine runs on this worker");
@@ -93,6 +100,6 @@ mod linux {
             let why = m.unknown.as_deref().unwrap_or_default();
             eprintln!("underglass: {}: {}", m.machine, output::printable(why));
         }
-        Ok(())
+        Ok(exit)
     }
 }
