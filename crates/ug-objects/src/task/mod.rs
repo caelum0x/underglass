@@ -73,6 +73,8 @@ pub struct Task {
     /// A processor runs it right now.
     pub on_cpu: bool,
     pub cpu: u64,
+    /// Nanoseconds after boot at which it was made.
+    pub started: u64,
 }
 
 impl Task {
@@ -127,6 +129,7 @@ pub fn read_task(kernel: &Kernel, address: u64) -> Result<Task, KernelError> {
         usage: t.number("usage")?,
         on_cpu: t.number("on_cpu")? != 0,
         cpu: t.number("thread_info.cpu")?,
+        started: t.number("start_boottime")?,
     })
 }
 

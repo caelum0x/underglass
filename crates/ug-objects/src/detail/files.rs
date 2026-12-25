@@ -39,6 +39,22 @@ fn kind(mode: u64) -> &'static str {
     }
 }
 
+/// The type of the file system a directory entry belongs to.
+fn file_system(kernel: &Kernel, dentry: u64) -> Result<String, KernelError> {
+    let block = kernel.object("dentry", dentry)?.number("d_sb")?;
+    let kind = kernel.object("super_block", block)?.number("s_type")?;
+    let name = kernel.object("file_system_type", kind)?.number("name")?;
+    kernel.text(name, 32)
+}
+
+/// A namespace held open, as `/proc` names it: `net:[4026531833]`.
+fn namespace(kernel: &Kernel, address: u64) -> Result<String, KernelError> {
+    let space = kernel.object("ns_common", address)?;
+    let operations = kernel.object("proc_ns_operations", space.number("ops")?)?;
+    let name = kernel.text(operations.number("name")?, 32)?;
+    Ok(format!("{name}:[{}]", space.number("inum")?))
+}
+
 fn open_file(
     kernel: &Kernel,
     descriptor: u32,
@@ -58,14 +74,17 @@ fn open_file(
         "pipe" => format!("pipe:[{number}]"),
         _ => {
             let place = path::read_path(kernel, file.at("f_path")?)?;
-            let entry = kernel.object("dentry", place.dentry)?;
-            // A file of no file system a person sees: `[eventfd]` and the like.
-            let name = path::name(kernel, place.dentry)?;
-            if entry.number("d_parent")? == place.dentry && name.starts_with('[') {
-                kind = "anonymous";
-                format!("anon_inode:{name}")
-            } else {
-                path::full(kernel, place, root)?
+            match file_system(kernel, place.dentry)?.as_str() {
+                // Files of no file system a person sees: eventfd, BPF and the like.
+                "anon_inodefs" => {
+                    kind = "anonymous";
+                    format!("anon_inode:{}", path::name(kernel, place.dentry)?)
+                }
+                "nsfs" => {
+                    kind = "anonymous";
+                    namespace(kernel, inode.number("i_private")?)?
+                }
+                _ => path::full(kernel, place, root)?,
             }
         }
     };

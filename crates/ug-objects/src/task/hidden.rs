@@ -58,6 +58,11 @@ impl Check for HiddenProcess {
             views.insert(view.name(), found.into_iter().collect());
         }
         let everywhere: BTreeSet<u64> = views.values().flatten().copied().collect();
+        let listed: Vec<(u32, u64)> = views[TaskView::TaskList.name()]
+            .union(&views[TaskView::PidIndex.name()])
+            .filter_map(|address| read_task(kernel, *address).ok())
+            .map(|task| (task.process.pid, task.started))
+            .collect();
         let mut findings = Vec::new();
         for address in everywhere {
             let holds = |view: &TaskView| views[view.name()].contains(&address);
@@ -68,7 +73,11 @@ impl Check for HiddenProcess {
             let Ok(task) = read_task(kernel, address) else {
                 continue;
             };
-            if !task.alive() {
+            // A child still being made is a copy of its parent, number and
+            // time of birth included, until the kernel gives it its own.
+            let copy =
+                !COMPLETE.iter().any(holds) && listed.contains(&(task.process.pid, task.started));
+            if !task.alive() || copy {
                 continue;
             }
             let seen = TaskView::ALL.iter().filter(|v| holds(v)).map(|v| v.name());
