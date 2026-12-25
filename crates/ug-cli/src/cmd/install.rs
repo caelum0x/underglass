@@ -55,6 +55,13 @@ struct Manifest {
     made_config: bool,
 }
 
+fn hash(bytes: &[u8]) -> String {
+    Sha256::digest(bytes)
+        .iter()
+        .map(|b| format!("{b:02x}"))
+        .collect()
+}
+
 /// `path` below the folder that stands for /.
 fn under(root: &Path, path: &Path) -> PathBuf {
     root.join(path.strip_prefix("/").unwrap_or(path))
@@ -71,10 +78,11 @@ fn read_manifest(root: &Path) -> std::result::Result<Option<Manifest>, String> {
     }
 }
 
-/// This program and the ones shipped beside it (`underglass-NAME`).
-fn programs() -> std::io::Result<Vec<PathBuf>> {
+/// This program, to be named `underglass`, and the ones shipped beside it
+/// (`underglass-NAME`), each with the name it is installed under.
+fn programs() -> std::io::Result<Vec<(PathBuf, String)>> {
     let myself = std::env::current_exe()?;
-    let mut found = vec![myself.clone()];
+    let mut found = vec![(myself.clone(), "underglass".to_owned())];
     if let Some(folder) = myself.parent() {
         for entry in fs::read_dir(folder)? {
             let path = entry?.path();
@@ -84,7 +92,8 @@ fn programs() -> std::io::Result<Vec<PathBuf>> {
                 .unwrap_or_default();
             // Build folders hold `underglass-NAME.d` notes beside the programs.
             if name.starts_with("underglass-") && !name.contains('.') && path.is_file() {
-                found.push(path);
+                let name = name.to_owned();
+                found.push((path, name));
             }
         }
     }
@@ -101,9 +110,7 @@ fn wanted(arguments: &Arguments, command: &Command) -> std::io::Result<Vec<File>
     let prefix = &arguments.prefix;
     let file = |path: PathBuf, bytes: Vec<u8>, mode| File { path, bytes, mode };
     let mut files = Vec::new();
-    for program in programs()? {
-        let name = program.file_name().unwrap_or_default();
-        // The program under its own name, whatever the built file was called.
+    for (program, name) in programs()? {
         files.push(file(
             prefix.join("bin").join(name),
             fs::read(&program)?,
@@ -181,9 +188,7 @@ pub fn install(context: &Context<'_>, arguments: &Arguments, command: &Command) 
     let record = under(root, Path::new(MANIFEST));
     for file in &files {
         put(&under(root, &file.path), &file.bytes, file.mode)?;
-        let hash = Sha256::digest(&file.bytes);
-        let hex = hash.iter().map(|b| format!("{b:02x}")).collect();
-        manifest.files.insert(file.path.clone(), hex);
+        manifest.files.insert(file.path.clone(), hash(&file.bytes));
         // After each file, so that a stopped install can still be taken away.
         put(&record, &serde_json::to_vec_pretty(&manifest)?, 0o600)?;
     }
@@ -230,12 +235,21 @@ pub fn uninstall(context: &Context<'_>, removal: &Removal) -> Result {
         systemctl(&["disable", "--now", "underglass"])?;
     }
     let mut removed = Vec::new();
-    let mut paths: Vec<PathBuf> = manifest.files.keys().cloned().collect();
+    // A file somebody changed since the install is theirs now.
+    let mut kept = Vec::new();
+    let mut paths = Vec::new();
+    for (path, written) in &manifest.files {
+        match fs::read(under(root, path)) {
+            Ok(bytes) if hash(&bytes) != *written && !removal.purge => kept.push(path.clone()),
+            _ => paths.push(path.clone()),
+        }
+    }
     if removal.purge {
         if manifest.made_config {
             paths.push(CONFIG_FILE.into());
         }
         paths.push(Path::new(STATE).join("state.json"));
+        paths.push(Path::new(STATE).join("metrics.prom"));
     }
     paths.push(MANIFEST.into());
     for path in paths {
@@ -255,9 +269,15 @@ pub fn uninstall(context: &Context<'_>, removal: &Removal) -> Result {
         systemctl(&["daemon-reload"])?;
     }
     if context.json {
-        output::json(&serde_json::json!({ "removed": removed }))?;
+        output::json(&serde_json::json!({ "removed": removed, "kept": kept }))?;
     } else {
         line(&format!("removed {} files", removed.len()))?;
+        for path in &kept {
+            line(&format!(
+                "kept {}: changed since the install (--purge removes it)",
+                path.display()
+            ))?;
+        }
     }
     Ok(Exit::Clean)
 }

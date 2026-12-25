@@ -134,8 +134,19 @@ fn fleet(context: &Context<'_>) -> std::result::Result<Fleet, Box<dyn std::error
 
 pub fn run(context: &Context<'_>, arguments: &Arguments) -> Result {
     let redraw = !arguments.once && !context.json && std::io::stdout().is_terminal();
+    let mut drawn = false;
     loop {
-        let seen = fleet(context)?;
+        let seen = match fleet(context) {
+            Ok(seen) => seen,
+            // A screen already up waits for a daemon that is restarting.
+            Err(error) if drawn => {
+                eprint!("\r{}\x1b[K", cell(&error.to_string()));
+                thread::sleep(Duration::from_secs(arguments.interval));
+                continue;
+            }
+            Err(error) => return Err(error),
+        };
+        drawn = redraw;
         if context.json {
             output::json(&seen)?;
         } else if redraw {
