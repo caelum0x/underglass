@@ -2,3 +2,7 @@ target/
 *.bin
 list.txt
 .virtax-state/
+
+# working notes, not for readers
+/HANDIN.md
+/ideas/
