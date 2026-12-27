@@ -121,7 +121,7 @@ cargo run --release -p ug-damage -- machine.mem
 ```
 
 On 27 December: 2,400 cases on the memory of a real virtax 0.1.23 machine, none failed; the slowest
-reader took 0.31 s and the heap stayed under 239 MB. The first runs found a panic on a lying profile,
+reader took 0.34 s and the heap stayed under 239 MB. The first runs found a panic on a lying profile,
 walks that did not end or took over a second, and a profile file that unpacked without limit. They are
 fixed, with [tests](crates/ug-damage/tests/hostile.rs). This is one seed of random damage, not a
 hostile guest.
