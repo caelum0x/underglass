@@ -1,5 +1,6 @@
 name: objects-profile
 on:
+  workflow_dispatch: {}
   push:
     branches: [objects]
     paths: ["profile/types.sh", ".github/workflows/objects-profile.yml"]
