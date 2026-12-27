@@ -1,9 +1,10 @@
 # The film
 
-`media/underglass.mp4`: 1 minute 59 seconds, 1920x1080, 30 frames a second, -14 LUFS. No voice and no
-camera: what is said stands on screen, over terminals filled from `media/recordings/`. Make it again
+`media/underglass.mp4`: 1 minute 59 seconds, 1920x1080, 30 frames a second, -18 LUFS. No camera
+and no music: an AI voice tells it, and the main lines stand on screen over terminals filled from
+`media/recordings/`. Make it again
 with `node media/film.mjs` (Chrome and FFmpeg); `--sheet` draws one frame every four seconds to look
-at, `--at=0,4.8` the frames at those seconds.
+at, `--sound` changes only the sound, `--at=0,4.8` the frames at those seconds.
 
 The first five seconds are the whole story: a virtax machine that answers only `phase: stopped`, and
 Underglass's answer, "This machine is waiting for its disk."
@@ -29,10 +30,10 @@ Underglass's answer, "This machine is waiting for its disk."
 
 - Every frame is a function of its time (`media/pages/film.js`); nothing runs on a clock.
 - One thing moves at a time: a command is typed, its answer rises 10 px in 8 frames, a line that
-  matters lands a beat later with one tick. No zooms, no slides between scenes, a 9-frame fade out.
+  matters lands a beat later with one click. No zooms, no slides between scenes, a 9-frame fade out.
 - One accent colour, on the lines that answer the question and nowhere else.
-- Sound is computed (`media/lib/sound.mjs`): a low two-note bed, a knock per scene, a tick per
-  accented line one frame after its picture, levelled to -14 LUFS.
+- Sound: an AI voice (Deepgram Aura-2, `media/voice.mjs`) speaks `media/voice/script.json`, one line a
+  scene, and a soft key click marks each accented line one frame after its picture. No bed, no tones.
 - A line on screen is a line of a recording. Two kinds of change are made to them: rows are left out,
   and the ends of some long rows are cut (the values after a PASS, the fields after `address=`). Grey
   sentences in the sans face are ours and are not part of any output.

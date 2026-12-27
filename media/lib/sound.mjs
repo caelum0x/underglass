@@ -1,30 +1,44 @@
-// The film's sound, computed: a low two-note bed, a soft knock where a scene begins and a small
-// tick where a line that matters lands, one frame after its picture. No samples, no voice.
+// The film's sound: a voice (media/voice, an AI voice) that starts shortly after each scene does, and
+// a soft click where a line that matters lands. No bed, no tones: what is not said is silent.
 
-import { writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 
 const RATE = 48000;
+const VOICE_AFTER = 0.35;
 
-export function sound(file, seconds, { scenes, keys }, frame) {
+/** The samples of a mono 16-bit WAV at RATE, without the silence at both ends. */
+function speech(file) {
+  const bytes = readFileSync(file);
+  let at = 12;
+  while (bytes.toString('latin1', at, at + 4) !== 'data') at += 8 + bytes.readUInt32LE(at + 4);
+  const end = Math.min(bytes.length, at + 8 + bytes.readUInt32LE(at + 4));
+  const wave = [];
+  for (let i = at + 8; i + 1 < end; i += 2) wave.push(bytes.readInt16LE(i) / 32768);
+  const loud = (value) => Math.abs(value) > 0.004;
+  return wave.slice(wave.findIndex(loud), wave.findLastIndex(loud) + 1);
+}
+
+export function sound(file, seconds, { scenes, keys }, frame, voices) {
   const samples = new Float32Array(Math.ceil(seconds * RATE));
-  const add = (at, length, wave) => {
-    const start = Math.round(at * RATE);
-    for (let i = 0; i < length * RATE && start + i < samples.length; i += 1) {
-      samples[start + i] += wave(i / RATE);
-    }
-  };
-  // The bed: a fifth, far down, breathing slowly.
-  add(0, seconds, (t) => {
-    const edge = Math.min(1, t / 3, (seconds - t) / 3);
-    const breath = 0.75 + 0.25 * Math.sin((2 * Math.PI * t) / 11);
-    const tone = Math.sin(2 * Math.PI * 110 * t) + 0.6 * Math.sin(2 * Math.PI * 164.81 * t);
-    return 0.045 * edge * breath * tone;
+  const starts = [0, ...scenes.filter((at) => at > 0)];
+  if (voices.length !== starts.length) throw new Error(`${voices.length} lines for ${starts.length} scenes`);
+  voices.forEach((path, n) => {
+    const wave = speech(path);
+    const from = starts[n] + VOICE_AFTER;
+    const until = starts[n + 1] ?? seconds;
+    if (from + wave.length / RATE > until) throw new Error(`line ${n + 1} runs into the next scene`);
+    wave.forEach((value, i) => { samples[Math.round(from * RATE) + i] += value; });
   });
-  for (const at of scenes) {
-    add(at + frame, 0.5, (t) => 0.22 * Math.exp(-t * 11) * Math.sin(2 * Math.PI * (70 - 25 * t) * t));
-  }
+  // A key going down: 12 ms of noise, darker than white, far under the voice.
+  let seed = 7;
+  const noise = () => { seed = (seed * 16807) % 2147483647; return seed / 1073741823.5 - 1; };
   for (const at of keys) {
-    add(at + frame, 0.08, (t) => 0.07 * Math.exp(-t * 70) * Math.sin(2 * Math.PI * 1568 * t));
+    let low = 0;
+    const start = Math.round((at + frame) * RATE);
+    for (let i = 0; i < 0.03 * RATE && start + i < samples.length; i += 1) {
+      low += 0.35 * (noise() - low);
+      samples[start + i] += 0.05 * Math.exp((-i / RATE) * 260) * low;
+    }
   }
 
   const data = Buffer.alloc(44 + samples.length * 2);

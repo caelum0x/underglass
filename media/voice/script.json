@@ -1,0 +1,16 @@
+[
+  "The machine doesn't answer. Underglass reads its memory from the host, and says why: it's waiting for its disk.",
+  "It began on the twenty-fifth of December. One of our machines went silent. No answer, and no log.",
+  "But its memory was still on the host. A short script read it from outside, and found the last line it had written.",
+  "The reason was one line on the host. Virtax holds a machine's writes when the host runs low on room.",
+  "We made that script into a tool.",
+  "It asks virtax's host module only to read. From raw memory, it finds the kernel again.",
+  "Here we crash a kernel on purpose. The machine says nothing. Underglass says that it panicked, and why.",
+  "Virtax restarts a crashed machine at once, in the same memory. Underglass tells the dead kernel from the new one.",
+  "For a stuck machine, it goes down to the function it waits in, and the disk request that nobody answered.",
+  "One pass covers the whole worker. Twelve machines, twenty-three gigabytes, answered in under a quarter of a second.",
+  "It shows what runs inside, without asking inside. Seven of seven processes matched the machine's own list.",
+  "It can also spot a process that takes itself off the lists. So far, we have shown that only on a changed copy of real memory.",
+  "It doesn't see everything. Patched kernel code, for example, is not checked.",
+  "The machine says nothing. We can still see why."
+]

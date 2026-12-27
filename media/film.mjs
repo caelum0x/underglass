@@ -3,11 +3,12 @@
 //
 //   node media/film.mjs              the whole film
 //   node media/film.mjs --sheet      only the sheet of frames, one every four seconds
+//   node media/film.mjs --sound      only the sound, under the picture that is there
 //   node media/film.mjs --at=0,4.8   only the frames at these seconds
 
 import { spawn, execFileSync } from 'node:child_process';
 import { once } from 'node:events';
-import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
@@ -20,6 +21,22 @@ const media = dirname(fileURLToPath(import.meta.url));
 const out = join(cache, 'film');
 const sheetOnly = process.argv.includes('--sheet');
 const stills = process.argv.find((a) => a.startsWith('--at='))?.slice(5).split(',').map(Number);
+
+/** Voice and clicks under a silent film, written to media/underglass.mp4. */
+function addSound(silent, cues) {
+  const spoken = readdirSync(join(media, 'voice')).filter((name) => name.endsWith('.ogg')).sort().map((name) => {
+    const wav = join(out, name.replace('.ogg', '.wav'));
+    execFileSync('ffmpeg', ['-y', '-v', 'error', '-i', join(media, 'voice', name), '-ac', '1', '-ar', '48000', '-c:a', 'pcm_s16le', wav]);
+    return wav;
+  });
+  const track = join(out, 'sound.wav');
+  sound(track, cues.total, cues, 1 / FPS, spoken);
+  execFileSync('ffmpeg', [
+    '-y', '-v', 'error', '-i', silent, '-i', track, '-c:v', 'copy',
+    '-af', 'loudnorm=I=-16:TP=-1.5:LRA=11', '-ar', '48000', '-c:a', 'aac', '-b:a', '128k',
+    '-shortest', '-movflags', '+faststart', join(media, 'underglass.mp4'),
+  ]);
+}
 
 fonts();
 rmSync(out, { recursive: true, force: true });
@@ -41,6 +58,11 @@ try {
       await chrome.evaluate(`window.render(${t})`);
       writeFileSync(join(out, `at-${t}.png`), await chrome.shot());
     }
+  } else if (process.argv.includes('--sound')) {
+    const silent = join(out, 'picture.mp4');
+    execFileSync('ffmpeg', ['-y', '-v', 'error', '-i', join(media, 'underglass.mp4'), '-an', '-c:v', 'copy', silent]);
+    addSound(silent, cues);
+    console.log('media/underglass.mp4, new sound');
   } else if (sheetOnly) {
     let count = 0;
     for (let t = 3; t < cues.total; t += 4) {
@@ -77,13 +99,7 @@ try {
     const [status] = await once(encoder, 'exit');
     if (status !== 0) throw new Error(`ffmpeg ended with ${status}`);
 
-    const track = join(out, 'sound.wav');
-    sound(track, cues.total, cues, 1 / FPS);
-    execFileSync('ffmpeg', [
-      '-y', '-v', 'error', '-i', silent, '-i', track, '-c:v', 'copy',
-      '-af', 'loudnorm=I=-14:TP=-1.5:LRA=11', '-ar', '48000', '-c:a', 'aac', '-b:a', '128k',
-      '-shortest', '-movflags', '+faststart', join(media, 'underglass.mp4'),
-    ]);
+    addSound(silent, cues);
     console.log('media/underglass.mp4');
   }
 } finally {
