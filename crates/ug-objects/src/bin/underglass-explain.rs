@@ -64,8 +64,10 @@ fn run(arguments: Arguments) -> Result<u8> {
             ))?;
         }
     }
-    let log = ug_kernel::read_log(&kernel)?;
-    if arguments.log > 0 {
+    // The answer stands without the log, which a dying memory may not give.
+    if arguments.log > 0
+        && let Ok(log) = ug_kernel::read_log(&kernel)
+    {
         cli::heading("the last lines of its kernel log")?;
         for record in &log.records[log.records.len().saturating_sub(arguments.log)..] {
             cli::line(&format!(

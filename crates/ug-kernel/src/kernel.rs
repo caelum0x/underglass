@@ -6,6 +6,7 @@ use ug_mem::{GuestPhys, PAGE};
 use ug_profile::Profile;
 
 use crate::error::KernelError;
+use crate::lives::{Life, running};
 use crate::locate::{Bases, locate};
 use crate::paging::translate;
 
@@ -17,17 +18,39 @@ pub struct Kernel {
     memory: Arc<dyn GuestPhys>,
     profile: Arc<Profile>,
     bases: Bases,
+    /// Why a kernel that died in this memory panicked, where this one is a later one.
+    earlier_panic: Option<String>,
 }
 
 impl Kernel {
     /// Finds the profile's kernel in the memory, or says why it is not there.
     pub fn locate(memory: Arc<dyn GuestPhys>, profile: Arc<Profile>) -> Result<Self, KernelError> {
-        let bases = locate(memory.as_ref(), &profile)?;
-        Ok(Self {
-            memory,
-            profile,
-            bases,
-        })
+        let mut found: Vec<Self> = locate(memory.as_ref(), &profile)?
+            .into_iter()
+            .map(|bases| Self {
+                memory: memory.clone(),
+                profile: profile.clone(),
+                bases,
+                earlier_panic: None,
+            })
+            .collect();
+        if found.len() == 1 {
+            return Ok(found.remove(0));
+        }
+        let lives: Vec<Life> = found.iter().map(Life::of).collect();
+        let chosen = running(&lives);
+        let mut kernel = found.swap_remove(chosen);
+        kernel.earlier_panic = lives
+            .into_iter()
+            .enumerate()
+            .filter(|(at, _)| *at != chosen)
+            .find_map(|(_, life)| life.panic);
+        Ok(kernel)
+    }
+
+    /// Why an earlier kernel, still in this memory, panicked.
+    pub fn earlier_panic(&self) -> Option<&str> {
+        self.earlier_panic.as_deref()
     }
 
     pub fn bases(&self) -> Bases {

@@ -155,7 +155,11 @@ fn pointers(kernel: &Kernel, data: &[Range]) -> Vec<(u64, u64)> {
 
 /// Looks for a `struct module` whose code holds `stretch`, among the words that
 /// point near it: its first memory's base points at the code.
-fn carve(kernel: &Kernel, pointers: &[(u64, u64)], stretch: &Stretch) -> Result<Option<u64>, KernelError> {
+fn carve(
+    kernel: &Kernel,
+    pointers: &[(u64, u64)],
+    stretch: &Stretch,
+) -> Result<Option<u64>, KernelError> {
     let base_at = offset(kernel, "module", "mem")? + offset(kernel, "module_memory", "base")?;
     let near = stretch.start.saturating_sub(16 << 20)..=stretch.start;
     for (_, at) in pointers.iter().filter(|(value, _)| near.contains(value)) {

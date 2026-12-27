@@ -16,6 +16,8 @@ use crate::paging::translate;
 const ALIGN: u64 = 2 << 20;
 /// The window a kernel is slid in (`KERNEL_IMAGE_SIZE` with KASLR).
 const WINDOW: u64 = 1 << 30;
+/// More kernels than this in one memory are not looked at.
+const MOST_FOUND: usize = 8;
 
 /// Where a kernel stands.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
@@ -119,7 +121,9 @@ impl Seeker<'_> {
         })
     }
 
-    fn seek(&self) -> Result<Bases, KernelError> {
+    /// Every place a whole kernel stands: a machine that restarted still holds
+    /// the one before for a while, beside the one that runs.
+    fn seek(&self) -> Result<Vec<Bases>, KernelError> {
         let distance = self.linked("linux_banner")?.wrapping_sub(self.text);
         let mut expected = self.profile.banner.clone().into_bytes();
         expected.push(0);
@@ -128,10 +132,11 @@ impl Seeker<'_> {
         let mut refused = None;
         let mut probes = 0;
         let mut base = 0;
-        while base + distance + length <= self.memory.size() {
+        let mut whole = Vec::new();
+        while base + distance + length <= self.memory.size() && whole.len() < MOST_FOUND {
             match self.memory.read(base + distance, &mut found) {
                 Ok(()) if found == expected => match self.verify(base) {
-                    Ok(bases) => return Ok(bases),
+                    Ok(bases) => whole.push(bases),
                     // A copy of the banner at a lucky place: look further.
                     Err(why) => refused = Some(why),
                 },
@@ -141,6 +146,9 @@ impl Seeker<'_> {
             probes += 1;
             base += ALIGN;
         }
+        if !whole.is_empty() {
+            return Ok(whole);
+        }
         Err(refused.unwrap_or_else(|| KernelError::NotFound {
             profile: self.profile.id(),
             probes,
@@ -148,7 +156,8 @@ impl Seeker<'_> {
     }
 }
 
-pub(crate) fn locate(memory: &dyn GuestPhys, profile: &Profile) -> Result<Bases, KernelError> {
+/// Never empty.
+pub(crate) fn locate(memory: &dyn GuestPhys, profile: &Profile) -> Result<Vec<Bases>, KernelError> {
     let text = profile
         .symbols
         .address("_text")

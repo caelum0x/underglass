@@ -7,7 +7,7 @@ use std::thread;
 use std::time::Duration;
 
 use serde::Serialize;
-use ug_kernel::{Kernel, KernelError, read_log};
+use ug_kernel::{Kernel, KernelError, last_words};
 
 use crate::snapshot::offset;
 use crate::task::{self, Task, TaskView};
@@ -23,6 +23,8 @@ const BETWEEN: Duration = Duration::from_secs(1);
 const PATIENCE: f64 = 1.0;
 /// Blocked tasks shown with their stacks.
 const SHOWN: usize = 24;
+/// A kernel younger than this is said to have just started.
+const RECENT: f64 = 600.0;
 
 #[derive(Debug, Clone, Serialize)]
 pub struct Waiting {
@@ -110,16 +112,35 @@ fn longest(tasks: &[&Waiting]) -> Option<f64> {
     tasks.iter().filter_map(|w| w.seconds).reduce(f64::max)
 }
 
-/// Why the kernel says it panicked. Only the kernel's own records (facility 0)
-/// count: a program cannot fake one through `/dev/kmsg`. A log that cannot be
-/// read says nothing, and the tasks are still explained.
-fn panicked(kernel: &Kernel) -> Option<String> {
-    let log = read_log(kernel).ok()?;
-    log.records
-        .iter()
-        .filter(|record| record.facility == 0)
-        .find_map(|record| record.text.strip_prefix("Kernel panic - not syncing:"))
-        .map(|why| why.trim().chars().take(200).collect())
+/// What is said of a panicked kernel. What its tasks wait for is beside the
+/// point: it runs nothing. `panic_timeout` tells whether it restarts by itself.
+fn panicked(why: &str, restarts_after: Option<i32>) -> Vec<String> {
+    let mut said = vec![format!("This machine's kernel has panicked: {why}.")];
+    match restarts_after {
+        Some(0) => said.push(
+            "It is set not to restart by itself (kernel.panic=0): it stays like this.".to_owned(),
+        ),
+        Some(seconds) => said.push(format!(
+            "It is set to restart after a panic (kernel.panic={seconds}): what is read here is what the kernel that died left in memory."
+        )),
+        None => {}
+    }
+    said
+}
+
+/// What a kernel that started a short while ago says of it: a machine that was
+/// silent a moment ago and answers now has often restarted.
+fn since_start(uptime: f64, earlier_panic: Option<&str>) -> Vec<String> {
+    let mut said = Vec::new();
+    if uptime < RECENT {
+        said.push(format!("Its kernel started {} ago.", span(uptime)));
+    }
+    if let Some(why) = earlier_panic {
+        said.push(format!(
+            "Before that, a kernel in this machine's memory panicked: {why}."
+        ));
+    }
+    said
 }
 
 /// The sentences, from what was seen.
@@ -218,6 +239,28 @@ fn answer(
 /// `live` where the memory is of a running machine, so that a second look can
 /// show what did not move.
 pub fn explain(kernel: &Kernel, live: bool) -> Result<Explanation, KernelError> {
+    // A log that cannot be read says nothing, and the tasks are still explained.
+    let Some(why) = last_words(kernel).ok().flatten() else {
+        return look_at(kernel, live);
+    };
+    let restarts_after = kernel
+        .symbol("panic_timeout")
+        .and_then(|at| kernel.u32(at))
+        .ok()
+        .map(|seconds| seconds as i32);
+    // Nothing is walked: a dead kernel runs no task, and its memory may be in
+    // use by the next one already.
+    Ok(Explanation {
+        answer: panicked(&why, restarts_after),
+        uptime_seconds: uptime(kernel).unwrap_or(0.0),
+        switches: None,
+        init: None,
+        blocked: Vec::new(),
+        disks: Vec::new(),
+    })
+}
+
+fn look_at(kernel: &Kernel, live: bool) -> Result<Explanation, KernelError> {
     let look = || -> Result<(Vec<Task>, u64), KernelError> {
         let switches = task::processors(kernel)?.iter().map(|p| p.switches).sum();
         Ok((task::tasks(kernel, TaskView::TaskList)?, switches))
@@ -254,11 +297,8 @@ pub fn explain(kernel: &Kernel, live: bool) -> Result<Explanation, KernelError> 
         .map(|task| waiting(kernel, &unwinder, task, now));
     let disks = disks(kernel)?;
     let switches = live.then(|| after.saturating_sub(before));
-    // A panicked kernel runs nothing: what its tasks wait for is beside the point.
-    let answer = match panicked(kernel) {
-        Some(why) => vec![format!("This machine's kernel has panicked: {why}.")],
-        None => answer(init.as_ref(), &blocked, &disks, switches),
-    };
+    let mut answer = answer(init.as_ref(), &blocked, &disks, switches);
+    answer.extend(since_start(now, kernel.earlier_panic()));
     blocked.truncate(SHOWN);
     Ok(Explanation {
         answer,

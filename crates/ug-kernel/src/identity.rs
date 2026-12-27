@@ -24,16 +24,22 @@ fn uptime(jiffies: u64, hz: u64) -> Option<u64> {
     jiffies.checked_sub(initial)?.checked_div(hz)
 }
 
+/// Seconds since this kernel started; none where the profile has no `HZ` or
+/// the counter is not one a kernel could hold.
+pub(crate) fn uptime_of(kernel: &Kernel) -> Result<Option<u64>, KernelError> {
+    let hz = kernel.profile().config.get("CONFIG_HZ");
+    match hz.and_then(|hz| hz.parse().ok()) {
+        Some(hz) => Ok(uptime(kernel.u64(kernel.symbol("jiffies_64")?)?, hz)),
+        None => Ok(None),
+    }
+}
+
 pub fn identity(kernel: &Kernel) -> Result<Identity, KernelError> {
     let uts = kernel
         .global("init_uts_ns", "uts_namespace")?
         .member("name")?;
     let memory = kernel.u64(kernel.symbol("_totalram_pages")?)?;
-    let hz = kernel.profile().config.get("CONFIG_HZ");
-    let uptime_seconds = match hz.and_then(|hz| hz.parse().ok()) {
-        Some(hz) => uptime(kernel.u64(kernel.symbol("jiffies_64")?)?, hz),
-        None => None,
-    };
+    let uptime_seconds = uptime_of(kernel)?;
     let command_line = kernel.u64(kernel.symbol("saved_command_line")?)?;
     Ok(Identity {
         release: uts.text("release")?,
