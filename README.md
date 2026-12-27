@@ -56,7 +56,7 @@ Then `sudo underglass top`, `sudo underglass watch`, `sudo underglass explain mc
 | Processes, open files, sockets, mapped memory, kernel stacks | `ps`, `proc` | live, equal to the machine's own `/proc` |
 | Loaded modules and BPF programs, and executable memory nobody owns | `lsmod`, `bpf` | live, no false alarm |
 | Out of memory and a tainted kernel, as the guest's kernel reports them | `watch` | live |
-| A panicked kernel's log | `log` | a test guest under QEMU ([text](media/recordings/live-crash.txt)); not yet on a virtax machine |
+| A panicked kernel: why it panicked, and its log | `explain`, `log` | a test guest under QEMU ([text](media/recordings/live-crash.txt)); not yet on a virtax machine |
 | Panic, oops, lockup, hung task and warning records raised as findings | `watch` | recognised; not yet seen on a live machine |
 | A process missing from the task list or PID index | `hidden`, `scan` | **on a changed copy of a real machine's memory** |
 | A module missing from its lists | `hidden`, `scan` | **on a changed copy of a real machine's memory** |
@@ -79,9 +79,10 @@ machine. Something hidden is something one view holds and another does not.
 ## Measured
 
 One worker on a GitHub runner (ubuntu-26.04 with KVM). The repository's Actions hold the runs.
-The daemon and objects proofs passed again on the finished code, runs
+The daemon and objects proofs passed again on the code of 25 December, runs
 [51731071918](https://github.com/caelum0x/underglass/actions/runs/51731071918) and
 [51731068015](https://github.com/caelum0x/underglass/actions/runs/51731068015).
+The changes of 27 December have not run on a virtax host yet.
 
 | What | Number | Run |
 |---|---|---|

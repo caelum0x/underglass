@@ -1,7 +1,7 @@
 # a guest of virtax 0.1.23's published kernel (sha256 083012a2...) under QEMU on an ARM server of ours,
 # its disk made to stop answering; its memory saved from outside, 27 December 2026 (proof/qemu.sh)
 
-$ underglass explain mch_hung
+$ underglass explain hang.mem
 This machine is waiting for its disk.
 The host has not answered 2 requests to vda, the oldest for 79 s.
 2 tasks blocked on it, the longest for 79 s: busybox (73), jbd2/vda-8 (69).

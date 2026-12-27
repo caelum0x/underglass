@@ -22,7 +22,11 @@ struct Log<'a> {
     after: &'a mut dyn FnMut(),
 }
 
-fn run<T, E>(name: &'static str, log: &mut Log<'_>, read: impl FnOnce() -> Result<T, E>) -> Option<T> {
+fn run<T, E>(
+    name: &'static str,
+    log: &mut Log<'_>,
+    read: impl FnOnce() -> Result<T, E>,
+) -> Option<T> {
     let from = Instant::now();
     let result = catch_unwind(AssertUnwindSafe(read));
     let panicked = result.is_err();
@@ -68,7 +72,10 @@ pub fn all(memory: Arc<dyn GuestPhys>, profile: Arc<Profile>, after: &mut dyn Fn
     run("explain", ran, || wait::explain(k, false));
     run("disks", ran, || wait::disks(k));
     let first = run("tasks", ran, || task::tasks(k, TaskView::TaskList));
-    let user = first.into_iter().flatten().filter(|t| !t.process.kernel_thread);
+    let user = first
+        .into_iter()
+        .flatten()
+        .filter(|t| !t.process.kernel_thread);
     for t in user.take(3) {
         let at = t.process.address;
         run("detail", ran, || detail::detail(k, at));

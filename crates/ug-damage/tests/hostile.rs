@@ -82,8 +82,14 @@ impl Machine {
             memory.word(middle + entry * 8, (i * TWO_MIB) | 0x83);
         }
         memory.write(at("linux_banner"), profile.banner.as_bytes());
-        memory.word(at("init_mm") + offset("mm_struct", "pgd"), symbol("init_top_pgt"));
-        memory.write(at("init_task") + offset("task_struct", "comm"), b"swapper/0");
+        memory.word(
+            at("init_mm") + offset("mm_struct", "pgd"),
+            symbol("init_top_pgt"),
+        );
+        memory.write(
+            at("init_task") + offset("task_struct", "comm"),
+            b"swapper/0",
+        );
         Self { memory, profile }
     }
 
@@ -107,7 +113,11 @@ const FREE: u64 = 100 << 20;
 fn within_a_second<T>(walk: impl FnOnce() -> T) -> T {
     let from = Instant::now();
     let value = walk();
-    assert!(from.elapsed() < Duration::from_secs(1), "{:?}", from.elapsed());
+    assert!(
+        from.elapsed() < Duration::from_secs(1),
+        "{:?}",
+        from.elapsed()
+    );
     value
 }
 
@@ -127,14 +137,21 @@ fn a_radix_tree_node_that_holds_itself_ends_the_walk() {
     let tree = m.address(tree);
     let kernel = m.kernel();
     let walked = within_a_second(|| kernel.xarray(tree));
-    assert!(matches!(walked, Err(KernelError::Corrupt { .. })), "{walked:?}");
+    assert!(
+        matches!(walked, Err(KernelError::Corrupt { .. })),
+        "{walked:?}"
+    );
 }
 
 #[test]
 fn a_maple_tree_node_that_holds_itself_ends_the_walk() {
     let mut m = Machine::new();
     let (task, mm, node, table) = (FREE, FREE + 0x10000, FREE + 0x20000, FREE + 0x30000);
-    let range = m.profile.types.variant("maple_type", "maple_range_64").unwrap() as u64;
+    let range = m
+        .profile
+        .types
+        .variant("maple_type", "maple_range_64")
+        .unwrap() as u64;
     let entry = m.address(node) | (range << 3) | 2;
     let pointer = task + m.offset("task_struct", "mm");
     let value = m.address(mm);
@@ -164,7 +181,8 @@ fn far_more_code_than_a_kernel_loads_is_refused_unread() {
     let upper = TABLES;
     let middle = TABLES + 2 * PAGE;
     m.memory.word(top + ((space >> 39) & 0x1ff) * 8, upper | 3);
-    m.memory.word(upper + ((space >> 30) & 0x1ff) * 8, middle | 3);
+    m.memory
+        .word(upper + ((space >> 30) & 0x1ff) * 8, middle | 3);
     for i in 0..504 {
         m.memory.word(middle + i * 8, DATA | 0x83);
     }
@@ -183,14 +201,17 @@ fn a_profile_that_puts_a_field_past_its_structure_is_refused() {
     desc.fields.get_mut("text_blk_lpos").unwrap().offset = 255;
     m.profile = Arc::new(profile);
     let (ring, data) = (FREE, FREE + PAGE);
-    let prb = m.profile.symbols.address("prb").unwrap() - m.profile.symbols.address("_text").unwrap();
+    let prb =
+        m.profile.symbols.address("prb").unwrap() - m.profile.symbols.address("_text").unwrap();
     let at = m.address(ring);
     m.memory.word(prb, at);
     let descriptors = ring + m.offset("printk_ringbuffer", "desc_ring");
     let text = ring + m.offset("printk_ringbuffer", "text_data_ring");
     let at = m.address(data);
-    m.memory.word(descriptors + m.offset("prb_desc_ring", "descs"), at);
-    m.memory.word(descriptors + m.offset("prb_desc_ring", "infos"), at);
+    m.memory
+        .word(descriptors + m.offset("prb_desc_ring", "descs"), at);
+    m.memory
+        .word(descriptors + m.offset("prb_desc_ring", "infos"), at);
     m.memory.word(text + m.offset("prb_data_ring", "data"), at);
     let kernel = m.kernel();
     let read = ug_kernel::read_log(&kernel);
@@ -200,8 +221,20 @@ fn a_profile_that_puts_a_field_past_its_structure_is_refused() {
 #[test]
 fn one_file_in_every_descriptor_is_read_once() {
     let mut m = Machine::new();
-    let [task, files, table, slots, file, inode, a, b, block, kind, name, mount] =
-        std::array::from_fn(|i| FREE + i as u64 * 0x100000);
+    let [
+        task,
+        files,
+        table,
+        slots,
+        file,
+        inode,
+        a,
+        b,
+        block,
+        kind,
+        name,
+        mount,
+    ] = std::array::from_fn(|i| FREE + i as u64 * 0x100000);
     let point = |m: &mut Machine, at: u64, to: u64| {
         let value = m.address(to);
         m.memory.word(at, value);

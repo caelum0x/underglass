@@ -7,7 +7,7 @@ use std::thread;
 use std::time::Duration;
 
 use serde::Serialize;
-use ug_kernel::{Kernel, KernelError};
+use ug_kernel::{Kernel, KernelError, read_log};
 
 use crate::snapshot::offset;
 use crate::task::{self, Task, TaskView};
@@ -108,6 +108,18 @@ fn count(number: usize, one: &str) -> String {
 /// The longest wait among `tasks`.
 fn longest(tasks: &[&Waiting]) -> Option<f64> {
     tasks.iter().filter_map(|w| w.seconds).reduce(f64::max)
+}
+
+/// Why the kernel says it panicked. Only the kernel's own records (facility 0)
+/// count: a program cannot fake one through `/dev/kmsg`. A log that cannot be
+/// read says nothing, and the tasks are still explained.
+fn panicked(kernel: &Kernel) -> Option<String> {
+    let log = read_log(kernel).ok()?;
+    log.records
+        .iter()
+        .filter(|record| record.facility == 0)
+        .find_map(|record| record.text.strip_prefix("Kernel panic - not syncing:"))
+        .map(|why| why.trim().chars().take(200).collect())
 }
 
 /// The sentences, from what was seen.
@@ -242,7 +254,11 @@ pub fn explain(kernel: &Kernel, live: bool) -> Result<Explanation, KernelError> 
         .map(|task| waiting(kernel, &unwinder, task, now));
     let disks = disks(kernel)?;
     let switches = live.then(|| after.saturating_sub(before));
-    let answer = answer(init.as_ref(), &blocked, &disks, switches);
+    // A panicked kernel runs nothing: what its tasks wait for is beside the point.
+    let answer = match panicked(kernel) {
+        Some(why) => vec![format!("This machine's kernel has panicked: {why}.")],
+        None => answer(init.as_ref(), &blocked, &disks, switches),
+    };
     blocked.truncate(SHOWN);
     Ok(Explanation {
         answer,

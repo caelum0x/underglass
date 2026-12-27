@@ -257,7 +257,9 @@ impl Maker {
             _ if r.below(20) == 0 => bytes = bomb(),
             _ => {
                 let at = r.below(bytes.len() as u64 - 64) as usize;
-                bytes[at..at + 64].iter_mut().for_each(|b| *b = r.next() as u8);
+                bytes[at..at + 64]
+                    .iter_mut()
+                    .for_each(|b| *b = r.next() as u8);
             }
         }
         Profile::load(bytes.as_slice()).ok().map(Arc::new)
@@ -270,7 +272,10 @@ impl Maker {
             .read_to_end(&mut text)
             .ok()?;
         let mut value: Value = serde_json::from_slice(&text).ok()?;
-        let structs = value.get_mut("types")?.get_mut("structs")?.as_object_mut()?;
+        let structs = value
+            .get_mut("types")?
+            .get_mut("structs")?
+            .as_object_mut()?;
         let names: Vec<String> = structs.keys().cloned().collect();
         const VALUES: [u64; 6] = [u32::MAX as u64, 1 << 31, 1 << 24, 4096, 255, 0];
         for _ in 0..1 + r.below(64) {

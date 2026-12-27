@@ -30,7 +30,9 @@ impl PageSource for Damaged {
         for (at, chunk) in into.chunks_mut(PAGE as usize).enumerate() {
             let page = gpa + at as u64 * PAGE;
             if let Some(seen) = &self.seen {
-                seen.lock().unwrap_or_else(PoisonError::into_inner).insert(page);
+                seen.lock()
+                    .unwrap_or_else(PoisonError::into_inner)
+                    .insert(page);
             }
             if let Some(other) = self.changed.get(&page) {
                 chunk.copy_from_slice(&other[..chunk.len()]);

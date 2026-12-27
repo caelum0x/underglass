@@ -174,7 +174,9 @@ fn run(a: Arguments) -> Result<bool, Box<dyn std::error::Error>> {
 
 fn main() -> ExitCode {
     let Some(a) = arguments() else {
-        eprintln!("usage: ug-damage DUMP [--cases N] [--seed S] [--from N] [--only N] [--profile FILE]");
+        eprintln!(
+            "usage: ug-damage DUMP [--cases N] [--seed S] [--from N] [--only N] [--profile FILE]"
+        );
         return ExitCode::from(2);
     };
     match run(a) {

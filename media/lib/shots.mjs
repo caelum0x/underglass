@@ -71,7 +71,7 @@ export function live() {
     title: 'underglass explain',
     source: 'a test guest under QEMU on virtax 0.1.23’s kernel, its disk made to stop answering',
     rows: [
-      prompt('underglass explain mch_hung'),
+      prompt('underglass explain hang.mem'),
       ...rows(r.from(/^This machine is waiting/, 3), 'key'),
       gap(),
       row(r.line(/^busybox \(pid/)),
