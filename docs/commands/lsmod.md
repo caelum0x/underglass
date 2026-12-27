@@ -18,11 +18,11 @@ Arguments:
 ```text
 $ underglass lsmod machine.mem
 MODULE        CODE  AT                  SEEN IN
-virtax_guest  4096  0xffffffffc0400000  module-list, kset, executable-areas
+virtax_guest  4096  0xffffffffc0600000  module-list, kset, executable-areas
 
 4194304 bytes mapped as code after boot; 0 bytes of filters in BPF packs; 0 stretches without an owner
 ```
 
-From https://github.com/caelum0x/underglass/actions/runs/51728223883
+From https://github.com/caelum0x/underglass/actions/runs/52118395996
 
 [All commands](README.md)

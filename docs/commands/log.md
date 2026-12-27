@@ -20,16 +20,16 @@ Options:
 
 ```text
 $ underglass log --last 8 stuck.mem
-[    0.637077]     --library
-[    0.637079]     c6cdac5c9cc08bfc3d370efd8bfc935ca73ad120faf9e5a668afa5bb55d4655f
-[    0.637081]   with environment:
-[    0.637082]     HOME=/
-[    0.637084]     TERM=linux
-[    0.643844] knock (54) used greatest stack depth: 13288 bytes left
-[    0.662139] virtax_guest: loading out-of-tree module taints kernel.
-[    0.662409] virtax_guest: ready at sequence 0
+[    0.608403]     --library
+[    0.608404]     a572a17b0efcf78c2f5e5c21a8a8625a5e531c5cbda22a475b78d95919362f32
+[    0.608405]   with environment:
+[    0.608407]     HOME=/
+[    0.608408]     TERM=linux
+[    0.615037] knock (53) used greatest stack depth: 13288 bytes left
+[    0.634331] virtax_guest: loading out-of-tree module taints kernel.
+[    0.634593] virtax_guest: ready at sequence 0
 ```
 
-From https://github.com/caelum0x/underglass/actions/runs/51728223883
+From https://github.com/caelum0x/underglass/actions/runs/52118395996
 
 [All commands](README.md)

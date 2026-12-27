@@ -24,14 +24,10 @@ const split = (shot, pattern) => {
 
 export function scenes() {
   const [unanswered, outside] = split(shots.silent(), /^the same minute/);
-  const explain = only(shots.explain(), [
+  const stacks = only(shots.explain(), [
     /^underglass explain/,
-    /^This machine/,
-    /^The host has not/,
-    /^\d+ tasks? /,
-    /^Its init/,
-    /^tokio-rt-worker \(pid 58/,
-    /io_schedule|bit_wait_io|ext4_(commit|setup|fill)_super/,
+    /^tokio-rt-worker \(pid \d+/,
+    /schedule|wait_on_bit|ext4_(commit|setup|fill)_super/,
     /^disk vda/,
     /write of 4096/,
   ]);
@@ -42,82 +38,91 @@ export function scenes() {
   ]);
   return [
     {
-      for: 4.5,
-      card: { kicker: '25 December 2026, 02:59 UTC', lines: ['A virtax machine is made.'], small: '2 GiB of memory. Its only job: sleep 86400.' },
+      for: 9,
+      quick: true,
+      head: 'The machine says nothing. Underglass says why.',
+      sub: 'A virtax machine, read from its host. Nothing is installed in it.',
+      shot: shots.opening(),
     },
     {
-      for: 12,
-      head: 'It does not answer.',
-      sub: 'Not to a command, and it has no log to give.',
+      for: 8,
+      head: 'It began on 25 December.',
+      sub: 'A machine here answered no command, and had no log to give.',
       shot: unanswered,
     },
-    { for: 6.5, card: { lines: ['The machine says nothing.'], accent: 'We can still see why.' } },
     {
-      for: 15,
-      head: 'Its memory is still there.',
-      sub: 'Read on the host, where it lies. No instruction runs in the machine.',
+      for: 10.5,
+      head: 'Its memory was still on the host.',
+      sub: 'Read where it lies. No instruction runs in the machine.',
       shot: outside,
     },
     {
-      for: 8.5,
+      for: 7.5,
       head: 'The reason was on the host, in one line.',
       sub: "virtax holds a machine's writes while its host is low on room.",
       shot: shots.reason(),
     },
     {
-      for: 6.5,
-      card: { sign: true, lines: ['Underglass'], small: 'That script, made into a tool: running virtax machines, read from outside.' },
+      for: 3.5,
+      card: { sign: true, lines: ['Underglass'], small: 'That script, made into a tool.' },
     },
     {
-      for: 23,
-      head: 'One command says why.',
-      sub: "Reproduced on purpose: the host's disk was filled, then a second machine started.",
-      shot: explain,
-    },
-    {
-      for: 13.5,
+      for: 8,
       head: "Three requests to virtax's host module, all of them reads.",
       sub: 'Raw memory becomes a kernel again: its banner, its page tables, its structures.',
       image: 'how',
     },
     {
-      for: 15,
-      head: 'The whole worker in one pass.',
-      sub: '8 machines of 15 GiB: 297 MiB read, answered in 288 ms.',
-      shot: shots.fleet(),
+      for: 10,
+      head: 'A panicked kernel says why.',
+      sub: 'Set to stay down (kernel.panic=0), it is read where it stopped.',
+      shot: shots.panic(),
     },
     {
-      for: 14,
+      for: 11,
+      head: 'virtax restarts a panicked machine at once.',
+      sub: 'The dead kernel is still in memory. Underglass tells it from the new one.',
+      shot: shots.restart(),
+    },
+    {
+      for: 9,
+      head: 'Down to the function it waits in.',
+      sub: 'Kernel stacks and unanswered disk requests of the machine that never came up.',
+      shot: stacks,
+    },
+    {
+      for: 9,
+      head: 'The whole worker in one pass.',
+      sub: '12 machines of 23 GiB: 486 MiB read, answered in 232 ms.',
+      // Without the daemon's line about itself, the table is large enough to read.
+      shot: only(shots.fleet(), [/^underglass top/, /^underglass 0/, /^MACHINE/, /mch_/, /^\d+ machines/, /^the whole pass/, /^the same pass/]),
+    },
+    {
+      for: 9,
       head: 'What runs inside, without asking inside.',
-      sub: '7 of 7 processes and kernel stacks equal /proc. 10 of 10 scans quiet while 4,311 processes started.',
+      sub: '7 of 7 processes and kernel stacks equal /proc.',
       shot: inside,
     },
     {
-      for: 17,
+      for: 11,
       head: 'A process that takes itself off the lists.',
       sub: "Shown on a changed copy of a real machine's memory. Not yet done inside a running machine.",
       shot: shots.hidden(),
     },
     {
-      for: 10,
-      head: 'It can only read.',
-      sub: 'The daemon holds no capability; seccomp refuses every other ioctl, sockets and programs.',
-      shot: shots.lockdown(),
-    },
-    {
-      for: 11,
+      for: 8.5,
       card: {
         kicker: 'What it does not see',
         list: [
           'Attacks that change only data',
           'A rootkit that forges every view, or puts bytes back between scans',
-          'Patched kernel code and planted secrets: no check for either yet',
-          'Kernels other than the pinned 6.18.66 on x86-64',
+          'Patched kernel code and planted secrets: no check for either',
+          'Kernels other than the two builds of 6.18.66 on x86-64',
         ],
       },
     },
     {
-      for: 9,
+      for: 5,
       card: { sign: true, lines: ['The machine says nothing.'], accent: 'We can still see why.', small: 'github.com/caelum0x/underglass' },
     },
   ];

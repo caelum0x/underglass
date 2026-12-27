@@ -1,0 +1,55 @@
+# a kernel taken down on purpose on a real virtax host: the proof's own output
+# https://github.com/caelum0x/underglass/actions/runs/52118327601
+
+== a machine that stays down
+$ vx machine exec mch_588a7d7102c40a91679d -- sh -c "echo c > /proc/sysrq-trigger"
+error: the machine's worker, or init in the machine, does not answer
+  machine: mch_588a7d7102c40a91679d
+PASS  the crashed machine answers no command
+$ underglass explain mch_588a7d7102c40a91679d
+This machine's kernel has panicked: sysrq triggered crash.
+It is set not to restart by itself (kernel.panic=0): it stays like this.
+PASS  explain answers
+PASS  it says why the kernel panicked
+PASS  and that it stays like this
+PASS  the panic is in the log read from outside
+PASS  thirty seconds later it still answers no command
+$ underglass explain mch_588a7d7102c40a91679d
+This machine's kernel has panicked: sysrq triggered crash.
+It is set not to restart by itself (kernel.panic=0): it stays like this.
+PASS  explain answers then
+PASS  and says the same
+== a machine as virtax makes it, which restarts at once
+$ vx machine exec mch_9e4d0a826abaaf698c02 -- sh -c "echo c > /proc/sysrq-trigger"
+error: the machine's worker, or init in the machine, does not answer
+  machine: mch_9e4d0a826abaaf698c02
+$ underglass explain mch_9e4d0a826abaaf698c02
+This machine's kernel has panicked: sysrq triggered crash.
+It is set to restart after a panic (kernel.panic=-1): what is read here is what the kernel that died left in memory.
+PASS  explain answers 0 s after the look before
+PASS  with the panic or with the new start
+$ underglass explain mch_9e4d0a826abaaf698c02
+Nothing in this machine is stuck: every task that sleeps can be woken.
+Its kernel started 2 s ago.
+PASS  explain answers 1 s after the look before
+PASS  with the panic or with the new start
+$ underglass explain mch_9e4d0a826abaaf698c02
+Nothing in this machine is stuck: every task that sleeps can be woken.
+Its kernel started 5 s ago.
+PASS  explain answers 2 s after the look before
+PASS  with the panic or with the new start
+$ underglass explain mch_9e4d0a826abaaf698c02
+Nothing in this machine is stuck: every task that sleeps can be woken.
+Its kernel started 11 s ago.
+PASS  explain answers 5 s after the look before
+PASS  with the panic or with the new start
+PASS  the machine answers again
+$ underglass explain mch_9e4d0a826abaaf698c02
+Nothing in this machine is stuck: every task that sleeps can be woken.
+Its kernel started 17 s ago.
+PASS  explain answers
+PASS  it says the kernel started a short while ago
+PASS  and no longer says it has panicked
+uptime inside 17 s, from outside 17 s
+PASS  the kernel read is the new one, by its uptime
+PROVEN

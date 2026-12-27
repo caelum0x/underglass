@@ -57,8 +57,9 @@
     const body = make('div', 'body');
     holder.append(head, sub, body);
     const shown = [
-      { element: head, at: from + 0.1 },
-      { element: sub, at: from + 0.55 },
+      // The first scene is on screen from its first frame: what is silent is seen at once.
+      { element: head, at: scene.quick ? from - 1 : from + 0.1 },
+      { element: sub, at: scene.quick ? from - 1 : from + 0.55 },
     ];
     if (scene.image) {
       const picture = make('img');
@@ -73,12 +74,17 @@
     const tall = scene.shot.rows.length;
     view.style.fontSize = `${Math.min(30, 1660 / (widest * 0.6 + 3), 770 / (tall * 1.55 + 5)).toFixed(1)}px`;
     body.append(view);
-    shown.push({ element: view, at: from + 0.7 });
-    let cursor = from + 1.3;
+    shown.push({ element: view, at: scene.quick ? from - 1 : from + 0.7 });
+    let cursor = scene.quick ? from + 0.5 : from + 1.3;
     view.querySelectorAll('.line').forEach((element, i) => {
       const { kind, text } = scene.shot.rows[i];
+      if (kind === 'prompt' && scene.quick && i === 0) {
+        shown.push({ element, at: from - 1, still: true });
+        cursor += 0.2;
+        return;
+      }
       if (kind === 'prompt') {
-        const length = Math.min(1.1, text.length * 0.022);
+        const length = Math.min(scene.quick ? 0.7 : 1.1, text.length * 0.022);
         shown.push({ element, at: cursor, typed: { text, length } });
         cursor += length + 0.45;
         return;

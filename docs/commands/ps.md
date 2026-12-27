@@ -22,15 +22,15 @@ Options:
 ```text
 $ underglass ps hidden.mem
 PID  NSPID  PPID  UID   STATE  STARTED  COMMAND
-62   1      1     0     S      0.8      sleep 86400
-67   5      62    0     S      0.8      perl /root/listen.pl  HIDDEN from task-list, pid-index
-68   6      62    0     S      0.8      perl /root/bpf.pl
-69   7      62    1000  S      0.8      sleep 3001
-70   8      62    0     S      0.8      sh -c sleep 3002 | sleep 3003
-72   10     70    0     S      0.9      sleep 3002
-73   11     70    0     S      0.9      sleep 3003
+63   1      1     0     S      0.7      sleep 86400
+68   5      63    0     S      0.7      perl /root/listen.pl  HIDDEN from task-list, pid-index
+69   6      63    0     S      0.7      perl /root/bpf.pl
+70   7      63    1000  S      0.7      sleep 3001
+71   8      63    0     S      0.7      sh -c sleep 3002 | sleep 3003
+73   10     71    0     S      0.8      sleep 3002
+74   11     71    0     S      0.8      sleep 3003
 ```
 
-From https://github.com/caelum0x/underglass/actions/runs/51728223883
+From https://github.com/caelum0x/underglass/actions/runs/52118395996
 
 [All commands](README.md)

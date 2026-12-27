@@ -10,15 +10,15 @@ It is not a virtax host service: those run unprivileged, and `/dev/virtax-contro
 
 ## What it costs
 
-From the daemon's proof on a GitHub runner with 8 machines of 15 GiB in all
-([run](https://github.com/caelum0x/underglass/actions/runs/51728220825)):
+From the daemon's proof on a GitHub runner with 12 machines of 23 GiB in all
+([run](https://github.com/caelum0x/underglass/actions/runs/52118333258)):
 
 | | |
 |---|---|
-| One pass over all eight | 297 MiB read, the slowest machine 75 ms, answered in 288 ms |
-| Daemon memory afterwards | 118,620 KiB resident |
-| CPU | systemd counted 1.9 s over 39 s, most of it forced scans |
-| State file | 12 KiB |
+| One pass over all of them | 486 MiB read, the slowest machine 38 ms, answered in 232 ms |
+| Daemon memory afterwards | 157,916 KiB resident |
+| CPU | systemd counted 971 ms over 37 s, most of it forced scans |
+| State file | 16 KiB |
 
 It reads; it asks no machine to pause. No measurement shows that a machine never stalls while it is
 read.

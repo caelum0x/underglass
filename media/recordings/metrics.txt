@@ -1,11 +1,11 @@
 # some of what metrics printed at the end of the daemon proof
-# https://github.com/caelum0x/underglass/actions/runs/51728220825
+# https://github.com/caelum0x/underglass/actions/runs/52118333258
 
-underglass_machines 8
+underglass_machines 12
 underglass_families 2
 underglass_scans_total{result="complete"} 47
 underglass_scans_total{result="incomplete"} 0
 underglass_scans_total{result="failed"} 2
-underglass_read_bytes_total 1788903424
+underglass_read_bytes_total 1931468800
 underglass_notices_total 2
 underglass_list_errors_total 0

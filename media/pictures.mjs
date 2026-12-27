@@ -16,7 +16,9 @@ const pictures = join(media, '..', 'docs', 'pictures');
 const brand = join(media, '..', 'brand');
 
 const STILLS = {
-  live: shots.live,
+  opening: shots.opening,
+  panic: shots.panic,
+  restart: shots.restart,
   silent: shots.silent,
   reason: shots.reason,
   explain: shots.explain,
@@ -35,9 +37,7 @@ function answer() {
   const stack = full.rows.filter((r) => /bit_wait_io|ext4_commit_super|ext4_fill_super/.test(r.text));
   const short = (r) => ({
     ...r,
-    text: r.text
-      .replace('tasks wait for a file system another task is still mounting and cannot be interrupted', 'tasks wait behind it')
-      .replace('Its init (pid 1) is stuck in it: its thread', 'Its init is stuck: thread'),
+    text: r.text.replace('Its init (pid 1) is stuck in it: its thread', 'Its init is stuck: thread'),
   });
   return { title: 'a machine that never came up', source: '', rows: [full.rows[0], gap(), ...keys.slice(0, 3).map(short), gap(), ...stack] };
 }
@@ -66,7 +66,7 @@ try {
   console.log('docs/pictures/how.png');
 
   const sign = readFileSync(join(brand, 'sign.svg'), 'utf8');
-  const source = `memory of a machine on a virtax worker, 25 December 2026, run ${shots.explain().source.split(' ').pop()}`;
+  const source = `memory of a machine on a virtax worker, 27 December 2026, run ${shots.explain().source.split(' ').pop()}`;
   const cover = JSON.stringify({ sign, shot: answer(), source });
   for (const [name, width, height] of [
     ['cover', 1920, 1080],

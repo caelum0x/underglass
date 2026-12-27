@@ -1,0 +1,13 @@
+# a virtax machine that never came up, as the run saw it, then as underglass read it
+# https://github.com/caelum0x/underglass/actions/runs/52118395996
+
+$ vx machine exec mch_ac6ecdccb1359fdca6bf -- true
+error: the machine cannot do this in the phase it is in
+  phase: stopped
+exit status 125
+$ underglass explain mch_ac6ecdccb1359fdca6bf
+This machine is waiting for its disk.
+The host has not answered 1 request to vda, the oldest for 41 s.
+1 task blocked on it, the longest for 41 s: tokio-rt-worker (57).
+Its init (pid 1) is stuck in it: its thread tokio-rt-worker (57) waits for its disk to answer.
+Its kernel started 41 s ago.

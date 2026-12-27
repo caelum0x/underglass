@@ -18,14 +18,12 @@ Arguments:
 ```text
 $ underglass console stuck.mem
 == ttyS0
-2026-12-25T05:03:33.736205Z  INFO virtax_init: starting the library library=c6cdac5c9cc08bfc3d370efd8bfc935ca73ad120faf9e5a668afa5bb55d4655f
-2026-12-25T05:03:33.741836Z  INFO virtax_init::library: the loopback is up
-2026-12-25T05:03:33.754458Z  INFO virtax_init::comeback: the guest module is loaded
-2026-12-25T05:03:33.761607Z  INFO virtax_init::nets: the net is set net=eth0 interface=eth0 address=10.64.0.3 gateway=10.64.0.1 first=true
-2026-12-25T05:03:52.466557Z  INFO virtax_init::nets: the net is set net=eth0 interface=eth0 address=10.64.0.3 gateway=10.64.0.1 first=true
-2026-12-25T05:04:12.568575Z  INFO virtax_init::nets: the net is set net=eth0 interface=eth0 address=10.64.0.3 gateway=10.64.0.1 first=true
+2026-12-27T13:56:20.416068Z  INFO virtax_init: starting the library library=a572a17b0efcf78c2f5e5c21a8a8625a5e531c5cbda22a475b78d95919362f32
+2026-12-27T13:56:20.422653Z  INFO virtax_init::library: the loopback is up
+2026-12-27T13:56:20.435521Z  INFO virtax_init::comeback: the guest module is loaded
+2026-12-27T13:56:20.443117Z  INFO virtax_init::nets: the net is set net=eth0 interface=eth0 address=10.64.0.3 gateway=10.64.0.1 first=true
 ```
 
-From https://github.com/caelum0x/underglass/actions/runs/51728223883
+From https://github.com/caelum0x/underglass/actions/runs/52118395996
 
 [All commands](README.md)

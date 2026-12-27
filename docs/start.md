@@ -2,8 +2,8 @@
 
 ## What you need
 
-- A virtax worker (x86-64, Linux, the host module loaded) and root on it. Proven with virtax 0.1.20.
-- Machines on the guest kernel virtax publishes, 6.18.66 (the builds in 0.1.20 and 0.1.23). Underglass refuses a kernel it has no
+- A virtax worker (x86-64, Linux, the host module loaded) and root on it. Proven with virtax 0.1.23.
+- Machines on the guest kernel virtax publishes, 6.18.66 (the builds in 0.1.20, 0.1.21 and 0.1.23; not the one in 0.1.22). Underglass refuses a kernel it has no
   profile for.
 - Rust 1.89 or newer, to build.
 

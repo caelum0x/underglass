@@ -11,7 +11,7 @@ out=$repo/media/recordings
 work=${1:-$(mktemp -d)}
 slug=caelum0x/underglass
 # The first silent machine; the daemon's proof; the proof of processes and waits; the kill tests.
-silent=51713280286 daemon=51728220825 objects=51728223883 kill=51728211899
+silent=51713280286 daemon=52118333258 objects=52118395996 crash=52118327601 kill=51728211899
 mkdir -p "$out" "$work"
 
 log() { # run: its lines without job names, times and colours
@@ -36,6 +36,10 @@ head_of silent.txt "25 December 2026: the first machine that answered nothing, l
         grep -oE '2026-12-25T02:59:53[0-9.]+Z \| +INFO +\| virtax_init +\| +starting the library'
     log $silent | between '=== is it working or waiting' '    ' | grep held_pages
 } >>"$out/silent.txt"
+
+head_of crash.txt "a kernel taken down on purpose on a real virtax host: the proof's own output" $crash
+log $crash | between '== a machine that stays down' ' ##[group]' | between '== a machine' '##[group]' |
+    grep -E '^(==|\$ |error:|  machine:|This machine|It is set|Its kernel|Nothing in|uptime inside|PASS|FAIL|PROVEN)' >>"$out/crash.txt"
 
 head_of daemon.txt "the daemon on a real virtax host: its proof's own output" $daemon
 {
@@ -70,7 +74,14 @@ cargo build --quiet --release --manifest-path "$repo/Cargo.toml" -p ug-cli -p ug
 cargo build --quiet --release --manifest-path "$repo/Cargo.toml" -p ug-objects --example hide_in_copy
 built=$(cargo metadata --format-version 1 --no-deps --manifest-path "$repo/Cargo.toml" | jq -r .target_directory)/release
 cd "$work"
-[ -f hidden.mem ] || "$built/examples/hide_in_copy" machine.mem hidden.mem 67
+[ -f hidden.mem ] || "$built/examples/hide_in_copy" machine.mem hidden.mem 68
+
+head_of opening.txt "a virtax machine that never came up, as the run saw it, then as underglass read it" $objects
+{
+    cat objects/silent.txt
+    printf '$ underglass explain %s\n' "$(sed -nE '1s/.* (mch_[a-f0-9]+) .*/\1/p' objects/silent.txt)"
+    awk 'NF == 0 { exit } { print }' objects/stuck.txt
+} >>"$out/opening.txt"
 
 record() { # file, what it is, the command after `underglass`
     local file=$1 what=$2
@@ -87,7 +98,7 @@ record ps-hidden.txt "a copy of a machine's memory with one process taken out of
 record hidden.txt "the same copy" hidden hidden.mem
 record scan-hidden.txt "the same copy" scan hidden.mem
 record hidden-clean.txt "the machine as it was" hidden machine.mem
-record proc.txt "one process of the machine as it was" proc machine.mem 67
+record proc.txt "one process of the machine as it was" proc machine.mem 68
 record log-stuck.txt "the end of its kernel log" log --last 8 stuck.mem
 record lsmod.txt "its modules" lsmod machine.mem
 record bpf.txt "its BPF programs" bpf machine.mem

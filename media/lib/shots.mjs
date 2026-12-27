@@ -52,8 +52,8 @@ export function explain() {
       prompt('underglass explain stuck.mem'),
       ...rows(r.from(/^This machine is waiting/, 5), 'key'),
       gap(),
-      row(r.line(/^tokio-rt-worker \(pid 58/)),
-      ...rows(r.from(/^tokio-rt-worker \(pid 58/, 16).slice(1), 'dim'),
+      row(r.line(/^tokio-rt-worker \(pid \d+/)),
+      ...rows(r.from(/^tokio-rt-worker \(pid \d+/, 16).slice(1), 'dim'),
       gap(),
       row(r.line(/^disk vda/)),
       row(r.line(/write of 4096 bytes/), 'key'),
@@ -64,21 +64,55 @@ export function explain() {
   };
 }
 
-/** A machine hung on purpose on 27 December, on the kernel virtax ships that day. */
-export function live() {
-  const r = recording('live-hang');
+/** A machine that never came up: what virtax says of it, and what Underglass says. */
+export function opening() {
+  const r = recording('opening');
   return {
-    title: 'underglass explain',
-    source: 'a test guest under QEMU on virtax 0.1.23’s kernel, its disk made to stop answering',
+    title: 'on a virtax worker',
+    source: `run ${r.run}`,
     rows: [
-      prompt('underglass explain hang.mem'),
+      prompt(r.line(/^\$ vx machine exec/).slice(2)),
+      ...rows(r.from(/^error: the machine cannot/, 2)),
+      gap(),
+      prompt(r.line(/^\$ underglass explain/).slice(2)),
       ...rows(r.from(/^This machine is waiting/, 3), 'key'),
+      row(r.line(/^Its init/)),
+    ],
+  };
+}
+
+/** A kernel taken down on a machine that is set to stay down. */
+export function panic() {
+  const r = recording('crash');
+  return {
+    title: 'a kernel taken down on purpose, on a virtax machine',
+    source: `run ${r.run}`,
+    rows: [
+      prompt(r.line(/^\$ vx machine exec/).slice(2)),
+      ...rows(r.from(/^error: the machine's worker/, 2)),
       gap(),
-      row(r.line(/^busybox \(pid/)),
-      ...rows(r.from(/^busybox \(pid/, 7).slice(1), 'dim'),
+      prompt(r.line(/^\$ underglass explain/).slice(2)),
+      ...rows(r.from(/^This machine's kernel has panicked/, 2), 'key'),
+    ],
+  };
+}
+
+/** The same on a machine as virtax makes it, which restarts at once. */
+export function restart() {
+  const r = recording('crash');
+  const command = r.lines(/^\$ underglass explain/)[2].slice(2);
+  return {
+    title: 'the same on a machine that restarts at once',
+    source: `run ${r.run}`,
+    rows: [
+      prompt(command),
+      row(r.lines(/^This machine's kernel has panicked/)[2], 'key'),
+      row(r.line(/^It is set to restart/), 'key'),
       gap(),
-      row(r.line(/^disk vda/)),
-      ...rows(r.lines(/write of \d+ bytes/), 'key'),
+      note('the same command a second later'),
+      prompt(command),
+      row(r.line(/^Nothing in this machine/)),
+      row(r.line(/^Its kernel started 2 s ago/), 'key'),
     ],
   };
 }
@@ -127,7 +161,7 @@ export function hidden() {
       prompt('underglass ps hidden.mem'),
       row(table.line(/^PID/), 'dim'),
       ...table
-        .from(/^62 /, 7)
+        .from(/^63 /, 7)
         .map((line) => row(line, line.includes('HIDDEN') ? 'key' : 'text')),
       gap(),
       prompt('underglass hidden hidden.mem'),
@@ -143,10 +177,10 @@ export function hidden() {
 export function inside() {
   const r = recording('proc');
   return {
-    title: 'underglass proc machine.mem 67',
+    title: 'underglass proc machine.mem 68',
     source: `memory kept by run ${r.run}`,
     rows: [
-      prompt('underglass proc machine.mem 67'),
+      prompt('underglass proc machine.mem 68'),
       ...rows(r.from(/^process /, 2)),
       row(r.line(/^command line/)),
       gap(),

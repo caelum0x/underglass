@@ -21,13 +21,13 @@ Options:
 
 ```text
 $ underglass scan hidden.mem
-hidden.mem  host target  83.4 ms, 74.0 MiB read
-  FOUND   hidden-process perl at 0xffff8eadc2a4e600: process perl (pid 67, uid 0) is alive and missing from task-list and pid-index: something took it out [pid 67] [seen in slabs, missing from task-list, pid-index]
-  checked hidden-process (1 found, 74.7 ms)
-  checked hidden-module (0 found, 2.9 ms)
-  checked unowned-code (0 found, 1.7 ms)
+hidden.mem  host target  108.9 ms, 74.8 MiB read
+  FOUND   hidden-process perl at 0xffff8a9142a56600: process perl (pid 68, uid 0) is alive and missing from task-list and pid-index: something took it out [pid 68] [seen in slabs, missing from task-list, pid-index]
+  checked hidden-process (1 found, 92.0 ms)
+  checked hidden-module (0 found, 4.2 ms)
+  checked unowned-code (0 found, 2.5 ms)
 ```
 
-From https://github.com/caelum0x/underglass/actions/runs/51728223883
+From https://github.com/caelum0x/underglass/actions/runs/52118395996
 
 [All commands](README.md)

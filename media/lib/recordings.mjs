@@ -10,7 +10,7 @@ const folder = join(dirname(fileURLToPath(import.meta.url)), '..', 'recordings')
 export function recording(name) {
   const lines = readFileSync(join(folder, `${name}.txt`), 'utf8').split('\n');
   const source = lines.find((line) => line.startsWith('# https://'))?.slice(2) ?? '';
-  const body = lines.filter((line) => !line.startsWith('# ') && !line.startsWith('$ '));
+  const body = lines.filter((line) => !line.startsWith('# '));
   const at = (pattern, from = 0) => {
     const found = body.findIndex((line, index) => index >= from && pattern.test(line));
     if (found < 0) throw new Error(`${name}.txt has no line like ${pattern}`);

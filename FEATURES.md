@@ -1,8 +1,8 @@
 # Underglass: feature map
 
-State on 25 December, after the core, daemon and objects branches were joined on `main`. The pictures of the rows marked proven or dump are in `docs/pictures/`, drawn from `media/recordings/`.
+State on 27 December, on virtax 0.1.23. The pictures of the rows marked proven or dump are in `docs/pictures/`, drawn from `media/recordings/`.
 
-- **proven**: checked on a real virtax machine by a workflow (`live`, `daemon` or `objects`).
+- **proven**: checked on a real virtax machine by a workflow (`live`, `daemon`, `objects` or `crash`).
 - **dump**: checked only on a copy of a real machine's memory.
 - **part**: less than the row says; the note says what is missing.
 - **not built**: there is no code for it. Do not claim it.
@@ -12,7 +12,7 @@ State on 25 December, after the core, daemon and objects branches were joined on
 | 1 | Fleet discovery | every running machine on the worker, listed from the host module | proven |
 | 2 | Live read | a machine's memory read while it runs, no pause asked for, no agent inside | proven; no proof measures that a machine never paused |
 | 3 | Change-only scan | a machine is scanned again when it has written enough, or when its last look is too old | part: a scan reads what its checks need, not only written pages; forks do not share a parent's pages in the daemon |
-| 4 | Kernel profiles | offsets and symbols of the pinned kernel | proven for virtax 0.1.20's kernel (6.18.66, x86-64); 0.1.23's read on test guests under QEMU, layouts not yet rebuilt |
+| 4 | Kernel profiles | offsets and symbols of the pinned kernel | proven for virtax 0.1.23's kernel (6.18.66, x86-64); 0.1.20's was proven on 25 December; 0.1.22's is not covered |
 | 5 | KASLR location | physical and virtual base found from memory alone; unknown kernel refused | proven |
 | 6 | Process list from outside | `underglass ps <machine>` | proven: 7 of 7 processes of a container agree with its own `/proc` |
 | 7 | Hidden process detection | task list, PID index, slabs and runqueues compared | dump |
@@ -45,4 +45,4 @@ State on 25 December, after the core, daemon and objects branches were joined on
   real machine's memory.
 - A hostile guest has not been tried against the readers: forged structures, loops, huge counts and memory
   that changes during a read. The walkers have bounds, which is not the same as having been attacked.
-- The largest fleet measured is 8 machines, which was the room of the runner.
+- The largest fleet measured is 12 machines, on one runner.

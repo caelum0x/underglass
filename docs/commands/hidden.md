@@ -17,9 +17,9 @@ Arguments:
 
 ```text
 $ underglass hidden hidden.mem
-process perl (pid 67, uid 0) is alive and missing from task-list and pid-index: something took it out
+process perl (pid 68, uid 0) is alive and missing from task-list and pid-index: something took it out
 ```
 
-From https://github.com/caelum0x/underglass/actions/runs/51728223883
+From https://github.com/caelum0x/underglass/actions/runs/52118395996
 
 [All commands](README.md)

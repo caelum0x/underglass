@@ -3,10 +3,11 @@
 //
 //   node media/film.mjs              the whole film
 //   node media/film.mjs --sheet      only the sheet of frames, one every four seconds
+//   node media/film.mjs --at=0,4.8   only the frames at these seconds
 
 import { spawn, execFileSync } from 'node:child_process';
 import { once } from 'node:events';
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
@@ -18,8 +19,10 @@ import { sound } from './lib/sound.mjs';
 const media = dirname(fileURLToPath(import.meta.url));
 const out = join(cache, 'film');
 const sheetOnly = process.argv.includes('--sheet');
+const stills = process.argv.find((a) => a.startsWith('--at='))?.slice(5).split(',').map(Number);
 
 fonts();
+rmSync(out, { recursive: true, force: true });
 mkdirSync(out, { recursive: true });
 const chrome = await browser();
 try {
@@ -33,7 +36,12 @@ try {
   const cues = await chrome.evaluate(`window.load(${JSON.stringify(data)})`);
   console.log(`film: ${cues.total} s`);
 
-  if (sheetOnly) {
+  if (stills) {
+    for (const t of stills) {
+      await chrome.evaluate(`window.render(${t})`);
+      writeFileSync(join(out, `at-${t}.png`), await chrome.shot());
+    }
+  } else if (sheetOnly) {
     let count = 0;
     for (let t = 3; t < cues.total; t += 4) {
       await chrome.evaluate(`window.render(${t})`);

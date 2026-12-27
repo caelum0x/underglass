@@ -1,25 +1,29 @@
 # The film
 
-`media/underglass.mp4`: 2 minutes 46 seconds, 1920x1080, 30 frames a second. No voice and no camera:
-what is said stands on screen, over terminals filled from `media/recordings/`. Make it again with
-`node media/film.mjs` (Chrome and FFmpeg); `--sheet` draws one frame every four seconds to look at.
+`media/underglass.mp4`: 1 minute 59 seconds, 1920x1080, 30 frames a second, -14 LUFS. No voice and no
+camera: what is said stands on screen, over terminals filled from `media/recordings/`. Make it again
+with `node media/film.mjs` (Chrome and FFmpeg); `--sheet` draws one frame every four seconds to look
+at, `--at=0,4.8` the frames at those seconds.
 
-| From | Screen | Says | Recording |
+The first five seconds are the whole story: a virtax machine that answers only `phase: stopped`, and
+Underglass's answer, "This machine is waiting for its disk."
+
+| From | Says | Shows | Recording |
 |---|---|---|---|
-| 0:00 | date and one sentence | 25 December 2026, 02:59 UTC. A virtax machine is made. | run 51713280286 |
-| 0:04 | terminal: `exec` gets nothing, `logs` refuses | It does not answer. | run 51713280286 |
-| 0:16 | two lines alone | The machine says nothing. We can still see why. | |
-| 0:23 | terminal: its memory read from the host; its init's last line | Its memory is still there. | run 51713280286 |
-| 0:38 | the worker's journal, one line | The reason was on the host, in one line. | run 51713280286 |
-| 0:46 | sign and name | That script, made into a tool. | |
-| 0:53 | `underglass explain` on the machine that never came up | One command says why. Reproduced on purpose. | run 51728223883 |
-| 1:16 | the drawing of how it reads | Three requests to virtax's host module, all of them reads. | |
-| 1:29 | `underglass top`, eight machines | The whole worker in one pass. | run 51728220825 |
-| 1:44 | `underglass proc`: sockets and kernel stack | What runs inside, without asking inside. | run 51728223883 |
-| 1:58 | `ps` and `hidden` on a changed copy of memory | A process that takes itself off the lists. Not yet done inside a running machine. | run 51728223883 |
-| 2:15 | `underglass sandbox` | It can only read. | run 51728220825 |
-| 2:25 | four limits | What it does not see. | |
-| 2:36 | sign, the two lines, the address | | |
+| 0:00 | The machine says nothing. Underglass says why. | `vx machine exec` refused, then `underglass explain` | run 52118395996 |
+| 0:09 | It began on 25 December. | `exec` gets nothing, `logs` refuses | run 51713280286 |
+| 0:17 | Its memory was still on the host. | its memory read from the host; its init's last line | run 51713280286 |
+| 0:27 | The reason was on the host, in one line. | the worker's journal | run 51713280286 |
+| 0:35 | That script, made into a tool. | sign and name | |
+| 0:38 | Three requests, all of them reads. | the drawing of how it reads | |
+| 0:46 | A panicked kernel says why. | a machine that stays down | run 52118327601 |
+| 0:56 | virtax restarts a panicked machine at once. | the dead kernel, then the new one | run 52118327601 |
+| 1:07 | Down to the function it waits in. | kernel stack and the unanswered write | run 52118395996 |
+| 1:16 | The whole worker in one pass. | `underglass top`, 12 machines | run 52118333258 |
+| 1:25 | What runs inside, without asking inside. | `underglass proc`: sockets and kernel stack | run 52118395996 |
+| 1:34 | A process that takes itself off the lists. | `ps` and `hidden` on a changed copy of memory. Not yet done inside a running machine | run 52118395996 |
+| 1:45 | What it does not see. | four limits | |
+| 1:54 | The machine says nothing. We can still see why. | sign and address | |
 
 ## Rules it is made by
 
@@ -34,11 +38,3 @@ what is said stands on screen, over terminals filled from `media/recordings/`. M
   sentences in the sans face are ours and are not part of any output.
 - The prompts over the lines of 25 December are the commands of `killers/run.sh` at that commit,
   shortened.
-
-## The next cut (not rendered yet)
-
-A judge decides in the first ten seconds, and the file above spends them on a date. The next cut
-opens with the answer: 0:00 the command `underglass explain mch_…` and its three lines, 0:06 "Nothing
-is installed in the machine", then the silent machine of 25 December as now. Its recording comes from
-an open run on a virtax machine; `media/recordings/live-hang.txt` is a QEMU guest and may stand in
-only with that said on screen.

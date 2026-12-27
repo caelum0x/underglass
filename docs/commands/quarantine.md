@@ -14,12 +14,12 @@ Arguments:
 ## Recorded
 
 ```text
-vx machine capture mch_ce3c5ad17486a43b6736 --name evidence-ce3c5ad17486
-vx machine egress mch_ce3c5ad17486a43b6736 eth0 --none
-vx machine update mch_ce3c5ad17486a43b6736 --label underglass=quarantine
-vx machine pause mch_ce3c5ad17486a43b6736
+vx machine capture mch_4ff7c0589147a0b0970e --name evidence-4ff7c0589147
+vx machine egress mch_4ff7c0589147a0b0970e eth0 --none
+vx machine update mch_4ff7c0589147a0b0970e --label underglass=quarantine
+vx machine pause mch_4ff7c0589147a0b0970e
 ```
 
-From https://github.com/caelum0x/underglass/actions/runs/51728220825
+From https://github.com/caelum0x/underglass/actions/runs/52118333258
 
 [All commands](README.md)

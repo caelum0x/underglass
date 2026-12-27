@@ -6,13 +6,12 @@ Reads a running [virtax](https://virtax.dev) machine from its host, with nothing
 sudo underglass explain mch_…
 ```
 
-![What it prints for a hung test guest](docs/pictures/live.png)
+![A virtax machine that answers no command, and what Underglass says of it](docs/pictures/opening.png)
 
-The picture is real output for a test guest hung on purpose: virtax 0.1.23's kernel under QEMU,
-read from a copy of its memory ([how](proof/qemu.sh), [the text](media/recordings/live-hang.txt)).
-On a virtax worker it reads the running machine.
+A real virtax worker: the machine never came up because virtax held back its disk writes
+([run 52118395996](https://github.com/caelum0x/underglass/actions/runs/52118395996), [the text](media/recordings/opening.txt)).
 
-[The film, 2 min 46 s](media/underglass.mp4) · [Start in five minutes](docs/start.md) ·
+[The film, under 2 min](media/underglass.mp4) · [Start in five minutes](docs/start.md) ·
 [Commands](docs/commands/README.md) · [How it reads](docs/how-it-reads.md) ·
 [Threat model](docs/threat-model.md) · [For operators](docs/operators.md)
 
@@ -56,7 +55,8 @@ Then `sudo underglass top`, `sudo underglass watch`, `sudo underglass explain mc
 | Processes, open files, sockets, mapped memory, kernel stacks | `ps`, `proc` | live, equal to the machine's own `/proc` |
 | Loaded modules and BPF programs, and executable memory nobody owns | `lsmod`, `bpf` | live, no false alarm |
 | Out of memory and a tainted kernel, as the guest's kernel reports them | `watch` | live |
-| A panicked kernel: why it panicked, and its log | `explain`, `log` | a test guest under QEMU ([text](media/recordings/live-crash.txt)); not yet on a virtax machine |
+| A panicked kernel: why it panicked, and its log | `explain`, `log` | live ([run 52118327601](https://github.com/caelum0x/underglass/actions/runs/52118327601)) |
+| A machine that restarted after a panic: the new kernel is read, not the dead one | `explain`, `info` | live (same run) |
 | Panic, oops, lockup, hung task and warning records raised as findings | `watch` | recognised; not yet seen on a live machine |
 | A process missing from the task list or PID index | `hidden`, `scan` | **on a changed copy of a real machine's memory** |
 | A module missing from its lists | `hidden`, `scan` | **on a changed copy of a real machine's memory** |
@@ -76,32 +76,42 @@ and reads kernel structures whose layouts come from a profile of the pinned kern
 machine. Something hidden is something one view holds and another does not.
 [More](docs/how-it-reads.md).
 
+## A panic, both ways
+
+virtax starts its guest kernel with `panic=-1`: a panicked machine restarts at once, in the same
+memory. The dead kernel stays readable there for a moment, beside the new one. Underglass finds
+every kernel in the memory and reads the one that runs. A machine that sets `kernel.panic=0` stays
+down, and is read where it stopped.
+
+![a machine that stays down](docs/pictures/panic.png)
+
+![a machine that restarts](docs/pictures/restart.png)
+
 ## Measured
 
-One worker on a GitHub runner (ubuntu-26.04 with KVM). The repository's Actions hold the runs.
-The daemon and objects proofs passed again on the code of 25 December, runs
-[51731071918](https://github.com/caelum0x/underglass/actions/runs/51731071918) and
-[51731068015](https://github.com/caelum0x/underglass/actions/runs/51731068015).
-The changes of 27 December have not run on a virtax host yet.
+One worker on a GitHub runner (ubuntu-26.04 with KVM), virtax 0.1.23, on 27 December 2026.
+Each row links the run it comes from.
 
 | What | Number | Run |
 |---|---|---|
-| Machines in one pass, memory in all | 8, 15 GiB | [51728220825](https://github.com/caelum0x/underglass/actions/runs/51728220825) |
-| Read by that pass | 297 MiB | same |
-| Slowest machine; whole pass asked and answered | 75 ms; 288 ms | same |
-| Daemon resident memory afterwards | 118,620 KiB | same |
+| Machines in one pass, memory in all | 12, 23 GiB | [52118333258](https://github.com/caelum0x/underglass/actions/runs/52118333258) |
+| Read by that pass | 486 MiB | same |
+| Slowest machine; whole pass asked and answered | 38 ms; 232 ms | same |
+| Daemon resident memory afterwards | 157,916 KiB | same |
 | Findings on clean machines | 0 | same |
-| Processes and kernel stacks equal to the guest's `/proc` | 7 of 7 | [51728223883](https://github.com/caelum0x/underglass/actions/runs/51728223883) |
-| Quiet scans while 4,311 processes started | 10 of 10 | same |
-| Pages a fork of a 2 GiB machine holds of its own, after 10 s and 60 s | 988 and 1,116 (3.9 and 4.4 MiB) | [51728211899](https://github.com/caelum0x/underglass/actions/runs/51728211899) |
-| A running machine's own pages, read by the first test script | 130 MB in 0.071 s | same |
+| Scans: complete, incomplete, failed while a machine was still booting | 47, 0, 2 | same |
+| Processes and kernel stacks equal to the guest's `/proc` | 7 of 7 | [52118395996](https://github.com/caelum0x/underglass/actions/runs/52118395996) |
+| Quiet scans while 4,771 processes started | 10 of 10 | same |
+| A panic read from outside; after a restart, uptime inside and outside | 17 s and 17 s | [52118327601](https://github.com/caelum0x/underglass/actions/runs/52118327601) |
+| Log and console of a stopped machine; dumps; forks | proven | [52118329718](https://github.com/caelum0x/underglass/actions/runs/52118329718) |
+| Pages a fork of a 2 GiB machine holds of its own, after 10 s and 60 s (virtax of 25 December) | 988 and 1,116 (3.9 and 4.4 MiB) | [51728211899](https://github.com/caelum0x/underglass/actions/runs/51728211899) |
+| A running machine's own pages, read by the first test script (same) | 130 MB in 0.071 s | same |
 
 The daemon can only read: it holds no capability, and seccomp refuses every other ioctl, sockets and
 new programs (`sudo underglass sandbox` tries each).
 
 ## Damaged memory
 
-virtax changed its guest kernel on 26 and 27 December; a profile for it was added the same day.
 `ug-damage` makes 2,400 damaged copies of a real machine's memory and of the profile (bits flipped,
 pages wiped, huge lengths, crossed and circular pointers, memory cut short, broken profile files)
 and runs every reader on each. It fails a case for a panic, a reader over 1 s or a heap over 1 GB.
@@ -110,7 +120,7 @@ and runs every reader on each. It fails a case for a panic, a reader over 1 s or
 cargo run --release -p ug-damage -- machine.mem
 ```
 
-On 27 December: 2,400 cases on the memory of a real virtax 0.1.20 machine, none failed; the slowest
+On 27 December: 2,400 cases on the memory of a real virtax 0.1.23 machine, none failed; the slowest
 reader took 0.31 s and the heap stayed under 239 MB. The first runs found a panic on a lying profile,
 walks that did not end or took over a second, and a profile file that unpacked without limit. They are
 fixed, with [tests](crates/ug-damage/tests/hostile.rs). This is one seed of random damage, not a
@@ -124,9 +134,12 @@ hostile guest.
   readers. They are run against damaged copies of real memory (below).
 - A running machine moves: a read is not one instant's picture, so a finding must be seen twice.
 - No measurement shows that a machine never stalls while it is read.
-- Two builds of one guest kernel (6.18.66, x86-64): virtax 0.1.20's and 0.1.23's. For 0.1.23 the
-  symbols come from its image and the structure layouts still from 0.1.20's build. No arm64. Memory plugged in while running is not read.
-- The largest fleet measured is 8 machines, on one worker. The worker itself is trusted.
+- Two builds of one guest kernel, 6.18.66 on x86-64: the one in virtax 0.1.20 and 0.1.21, and the
+  one in 0.1.23. The kernel of virtax 0.1.22 is a third build and is **not covered**: Underglass
+  refuses it. No arm64. Memory plugged in while running is not read.
+- After a restart, the running kernel is chosen by what each kernel's log says and by age. A dump
+  taken within seconds of a restart could still be read as the wrong one.
+- The largest fleet measured is 12 machines, on one worker. The worker itself is trusted.
 
 ## What was made during the hackathon
 
