@@ -17,8 +17,15 @@ use super::pages::{self, MODULE_SPACE, Range};
 const FILLER: [u8; 2] = [0xcc, 0x00];
 /// Bytes of code closer together than this belong to one stretch.
 const GAP: u64 = 256;
-/// Executable memory read in one look: 1 GiB is a broken page table.
-const MOST_CODE: u64 = 1 << 30;
+/// Executable memory read in one look. The code of loaded modules and BPF
+/// programs is megabytes; far more is a broken page table, and reading a
+/// gigabyte of it would take seconds.
+const MOST_CODE: u64 = 256 << 20;
+/// Data pages searched for a hidden module's record: 64 MiB.
+const MOST_DATA_PAGES: usize = 1 << 14;
+/// Pointers to module code kept from that search, and stretches searched for.
+const MOST_CANDIDATES: usize = 1 << 14;
+const MOST_CARVED: usize = 64;
 
 /// Code that nothing on record owns.
 #[derive(Debug, Clone, Serialize)]
@@ -123,31 +130,42 @@ fn unowned(
     Ok(found)
 }
 
-/// Looks for a `struct module` whose code holds `stretch`, among the data that
-/// is mapped where modules live: its first memory's base points at the code.
-fn carve(kernel: &Kernel, data: &[Range], stretch: &Stretch) -> Result<Option<u64>, KernelError> {
+/// The words of the data mapped where modules live that point at a page where
+/// code could stand, with where each was found. The data is read once, however
+/// many stretches are looked for.
+fn pointers(kernel: &Kernel, data: &[Range]) -> Vec<(u64, u64)> {
+    let mut found = Vec::new();
+    let mut page = vec![0; PAGE as usize];
+    let starts = data
+        .iter()
+        .flat_map(|range| (range.start..range.end).step_by(PAGE as usize));
+    for start in starts.take(MOST_DATA_PAGES) {
+        if kernel.read(start, &mut page).is_err() {
+            continue;
+        }
+        for (index, word) in page.as_chunks::<8>().0.iter().enumerate() {
+            let value = u64::from_le_bytes(*word);
+            if value >= MODULE_SPACE.0 && value % PAGE == 0 && found.len() < MOST_CANDIDATES {
+                found.push((value, start + 8 * index as u64));
+            }
+        }
+    }
+    found
+}
+
+/// Looks for a `struct module` whose code holds `stretch`, among the words that
+/// point near it: its first memory's base points at the code.
+fn carve(kernel: &Kernel, pointers: &[(u64, u64)], stretch: &Stretch) -> Result<Option<u64>, KernelError> {
     let base_at = offset(kernel, "module", "mem")? + offset(kernel, "module_memory", "base")?;
     let near = stretch.start.saturating_sub(16 << 20)..=stretch.start;
-    let mut page = vec![0; PAGE as usize];
-    for range in data {
-        for start in (range.start..range.end).step_by(PAGE as usize) {
-            if kernel.read(start, &mut page).is_err() {
-                continue;
-            }
-            for (index, word) in page.as_chunks::<8>().0.iter().enumerate() {
-                let value = u64::from_le_bytes(*word);
-                if !near.contains(&value) || value % PAGE != 0 {
-                    continue;
-                }
-                let candidate = (start + 8 * index as u64).wrapping_sub(base_at);
-                let holds = lists::read(kernel, candidate).is_ok_and(|found| {
-                    let m = found.module;
-                    (m.text..m.text + m.text_size).contains(&stretch.start)
-                });
-                if holds {
-                    return Ok(Some(candidate));
-                }
-            }
+    for (_, at) in pointers.iter().filter(|(value, _)| near.contains(value)) {
+        let candidate = at.wrapping_sub(base_at);
+        let holds = lists::read(kernel, candidate).is_ok_and(|found| {
+            let m = found.module;
+            (m.text..m.text.saturating_add(m.text_size)).contains(&stretch.start)
+        });
+        if holds {
+            return Ok(Some(candidate));
         }
     }
     Ok(None)
@@ -189,7 +207,12 @@ pub fn code(kernel: &Kernel) -> Result<Code, KernelError> {
         true => pages::mapped(kernel, MODULE_SPACE, false)?,
         false => Vec::new(),
     };
-    for stretch in unowned.iter_mut().filter(|s| !s.in_bpf_pack) {
+    let data = pointers(kernel, &data);
+    for stretch in unowned
+        .iter_mut()
+        .filter(|s| !s.in_bpf_pack)
+        .take(MOST_CARVED)
+    {
         stretch.module = carve(kernel, &data, stretch)?.filter(|m| kernel_pointer(*m));
         if let Some(module) = stretch.module
             && !modules.contains(&module)

@@ -1,0 +1,17 @@
+[package]
+name = "ug-damage"
+description = "Feeds damaged copies of a real machine's memory to every reader"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+publish = false
+
+[dependencies]
+flate2.workspace = true
+serde_json.workspace = true
+ug-kernel.workspace = true
+ug-mem.workspace = true
+ug-objects = { path = "../ug-objects" }
+ug-profile.workspace = true

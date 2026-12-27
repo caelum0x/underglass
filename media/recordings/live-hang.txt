@@ -1,0 +1,57 @@
+# a guest of virtax 0.1.23's published kernel (sha256 083012a2...) under QEMU on an ARM server of ours,
+# its disk made to stop answering; its memory saved from outside, 27 December 2026 (proof/qemu.sh)
+
+$ underglass explain mch_hung
+This machine is waiting for its disk.
+The host has not answered 2 requests to vda, the oldest for 79 s.
+2 tasks blocked on it, the longest for 79 s: busybox (73), jbd2/vda-8 (69).
+Its init (init, pid 1) sleeps, waiting for a child process to end.
+
+init (pid 1, state S, not run for 79 s) waits for a child process to end
+    __schedule+0x4d6
+    schedule+0x22
+    do_wait+0x50
+    kernel_wait4+0xb1
+    __do_sys_wait4+0xa0
+    do_syscall_64+0xa4
+    entry_SYSCALL_64_after_hwframe+0x77
+
+busybox (pid 73, state D, not run for 79 s) waits for its disk to take what was written to it
+    __schedule+0x4d6
+    schedule+0x22
+    io_schedule+0x41
+    folio_wait_bit_common+0x123
+    folio_wait_writeback+0x26
+    __filemap_fdatawait_range+0x78
+    filemap_fdatawait_keep_errors+0x19
+    sync_inodes_sb+0x204
+    __iterate_supers+0xe4
+    ksys_sync+0x3e
+    __do_sys_sync+0x9
+    do_syscall_64+0xa4
+    entry_SYSCALL_64_after_hwframe+0x77
+
+jbd2/vda-8 (pid 69, state D, not run for 73 s) waits for its disk to take what was written to it
+    __schedule+0x4d6
+    schedule+0x22
+    io_schedule+0x41
+    bit_wait_io+0xc
+    __wait_on_bit+0x2f
+    out_of_line_wait_on_bit+0x8e
+    jbd2_write_superblock+0x120
+    jbd2_journal_update_sb_log_tail+0x82
+    jbd2_journal_commit_transaction+0x976
+    kjournald2+0xa6
+    kthread+0xf6
+    ret_from_fork+0x142
+    ret_from_fork_asm+0x1a
+
+disk vda (ext4): 2 unanswered
+    write of 262144 bytes at sector 16520, waiting 78.7 s
+    write of 4096 bytes at sector 120, waiting 73.3 s
+
+the last lines of its kernel log
+    [8.218] underglass-live: start of hung
+    [8.363] EXT4-fs (vda): mounted filesystem 24fcb5ec-3345-413a-ba59-9338f40a058f r/w with ordered data mode. Quota mode: none.
+    [8.365] busybox (68) used greatest stack depth: 12968 bytes left
+    [54.785] hrtimer: interrupt took 2845903 ns

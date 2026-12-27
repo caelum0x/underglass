@@ -1,0 +1,18 @@
+name: crash
+on:
+  workflow_dispatch: {}
+  push:
+    branches: [main]
+    paths: ["proof/crash.sh", ".github/workflows/crash.yml", "profiles/**"]
+permissions: { contents: read }
+jobs:
+  panic:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: cargo build --quiet --release
+      - run: bash host/up.sh
+      - run: bash proof/crash.sh target/release/underglass
+      - if: always()
+        run: sudo journalctl --no-pager -n 40 -u 'virtax-*' | cut -c1-220 || true

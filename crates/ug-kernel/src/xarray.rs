@@ -6,6 +6,10 @@ use crate::kernel::Kernel;
 /// 6 bits a level over 64-bit indices.
 const DEEPEST: u32 = 11;
 const MOST: usize = 1 << 20;
+/// Nodes of one tree: four million ids of 64 to a node, the most a kernel
+/// gives out. A node that leads back to itself reaches this and stops; a bound
+/// on the depth alone would let it be walked 64 to the 11th times.
+const MOST_NODES: usize = 1 << 17;
 
 /// An entry that points to a node (`xa_is_node`).
 fn node_of(entry: u64) -> Option<u64> {
@@ -19,6 +23,7 @@ impl Kernel {
         index: u64,
         depth: u32,
         found: &mut Vec<(u64, u64)>,
+        nodes: &mut usize,
     ) -> Result<(), KernelError> {
         let Some(address) = node_of(entry) else {
             // Retry, sibling and zero entries are small internal values.
@@ -29,7 +34,8 @@ impl Kernel {
         };
         let node = self.object("xa_node", address)?;
         let shift = node.number("shift")? as u32;
-        if depth >= DEEPEST || shift >= 64 || found.len() >= MOST {
+        *nodes += 1;
+        if depth >= DEEPEST || shift >= 64 || found.len() >= MOST || *nodes > MOST_NODES {
             return Err(KernelError::Corrupt {
                 what: "a radix tree",
                 address,
@@ -41,7 +47,7 @@ impl Kernel {
             let child = u64::from_le_bytes(*word);
             if child != 0 {
                 let index = index.wrapping_add((slot as u64) << shift);
-                self.descend(child, index, depth + 1, found)?;
+                self.descend(child, index, depth + 1, found, nodes)?;
             }
         }
         Ok(())
@@ -51,7 +57,7 @@ impl Kernel {
     pub fn xarray(&self, address: u64) -> Result<Vec<(u64, u64)>, KernelError> {
         let head = self.object("xarray", address)?.number("xa_head")?;
         let mut found = Vec::new();
-        self.descend(head, 0, 0, &mut found)?;
+        self.descend(head, 0, 0, &mut found, &mut 0)?;
         Ok(found)
     }
 

@@ -12,7 +12,7 @@ State on 25 December, after the core, daemon and objects branches were joined on
 | 1 | Fleet discovery | every running machine on the worker, listed from the host module | proven |
 | 2 | Live read | a machine's memory read while it runs, no pause asked for, no agent inside | proven; no proof measures that a machine never paused |
 | 3 | Change-only scan | a machine is scanned again when it has written enough, or when its last look is too old | part: a scan reads what its checks need, not only written pages; forks do not share a parent's pages in the daemon |
-| 4 | Kernel profiles | offsets and symbols of the pinned kernel | proven, for one kernel (6.18.66, x86-64) |
+| 4 | Kernel profiles | offsets and symbols of the pinned kernel | proven for virtax 0.1.20's kernel (6.18.66, x86-64); 0.1.23's read on test guests under QEMU, layouts not yet rebuilt |
 | 5 | KASLR location | physical and virtual base found from memory alone; unknown kernel refused | proven |
 | 6 | Process list from outside | `underglass ps <machine>` | proven: 7 of 7 processes of a container agree with its own `/proc` |
 | 7 | Hidden process detection | task list, PID index, slabs and runqueues compared | dump |

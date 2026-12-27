@@ -124,6 +124,15 @@ pub fn read_log(kernel: &Kernel) -> Result<Log, KernelError> {
 
     let state_at = desc.offset("state_var")?;
     let lpos_at = desc.offset("text_blk_lpos")?;
+    // Both are taken out of one descriptor below: a profile that puts them
+    // past its end is refused here and not sliced out of bounds.
+    if state_at + 8 > desc.size() || lpos_at + positions.size() > desc.size() {
+        return Err(KernelError::Corrupt {
+            what: "the printk ring",
+            address: ring,
+            why: format!("fields past a descriptor of {} bytes", desc.size()),
+        });
+    }
     let mut log = Log::default();
     let mut id = tail;
     for _ in 0..count {

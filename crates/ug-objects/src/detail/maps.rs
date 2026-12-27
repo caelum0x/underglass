@@ -21,6 +21,9 @@ const SHARED: u64 = 0x80;
 /// Ranges one process has: `vm.max_map_count` is 65530.
 const MOST: usize = 1 << 17;
 const DEEPEST: u32 = 16;
+/// Nodes of one tree: a leaf holds up to 16 ranges. A node that leads back to
+/// itself reaches this long before the depth alone would end the walk.
+const MOST_NODES: usize = 1 << 15;
 /// Pages of one range looked at for being present.
 const PAGES_PROBED: u64 = 4096;
 
@@ -47,6 +50,7 @@ struct Walk<'k> {
     leaf: u64,
     arange: u64,
     found: Vec<u64>,
+    nodes: usize,
 }
 
 impl Walk<'_> {
@@ -58,7 +62,12 @@ impl Walk<'_> {
             address,
             why,
         };
-        if depth > DEEPEST || self.found.len() > MOST || !kernel_pointer(address) {
+        self.nodes += 1;
+        if depth > DEEPEST
+            || self.nodes > MOST_NODES
+            || self.found.len() > MOST
+            || !kernel_pointer(address)
+        {
             return Err(broken(format!("node {entry:#x} at depth {depth}")));
         }
         let structure = match shape == self.arange {
@@ -99,6 +108,7 @@ fn areas(kernel: &Kernel, tree: u64) -> Result<Vec<u64>, KernelError> {
         leaf: variant(kernel, "maple_type", "maple_leaf_64")?,
         arange: variant(kernel, "maple_type", "maple_arange_64")?,
         found: Vec::new(),
+        nodes: 0,
     };
     // A tree of one entry at index 0 holds it in the root itself.
     match root & 3 == 2 && root > 4096 {

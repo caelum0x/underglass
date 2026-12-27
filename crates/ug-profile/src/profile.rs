@@ -13,6 +13,10 @@ use crate::types::TypeTable;
 /// The layout of a profile file: gzip over JSON.
 pub const FORMAT: u32 = 1;
 
+/// The most a profile unpacks to. The built-in one is a few megabytes; a small
+/// file that unpacks without end is refused here instead of filling the host.
+const MOST_UNPACKED: u64 = 64 << 20;
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Profile {
     pub format: u32,
@@ -44,7 +48,14 @@ impl Profile {
 
     pub fn load(from: impl Read) -> Result<Self, ProfileError> {
         let mut text = Vec::new();
-        GzDecoder::new(BufReader::new(from)).read_to_end(&mut text)?;
+        GzDecoder::new(BufReader::new(from))
+            .take(MOST_UNPACKED + 1)
+            .read_to_end(&mut text)?;
+        if text.len() as u64 > MOST_UNPACKED {
+            return Err(ProfileError::TooLarge {
+                most: MOST_UNPACKED,
+            });
+        }
         #[derive(Deserialize)]
         struct Version {
             format: u32,
@@ -57,5 +68,30 @@ impl Profile {
             });
         }
         Ok(serde_json::from_slice(&text)?)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use std::io::Write;
+
+    use flate2::Compression;
+    use flate2::write::GzEncoder;
+
+    use super::{MOST_UNPACKED, Profile};
+    use crate::error::ProfileError;
+
+    #[test]
+    fn a_file_that_unpacks_without_end_is_refused_at_the_limit() {
+        let mut packed = GzEncoder::new(Vec::new(), Compression::fast());
+        let spaces = vec![b' '; 1 << 20];
+        for _ in 0..(MOST_UNPACKED >> 20) + 8 {
+            packed.write_all(&spaces).unwrap();
+        }
+        let file = packed.finish().unwrap();
+        assert!(matches!(
+            Profile::load(file.as_slice()),
+            Err(ProfileError::TooLarge { .. })
+        ));
     }
 }

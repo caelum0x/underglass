@@ -8,8 +8,8 @@
 # the compiler of virtax's own kernel builder, as BTF. Nothing comes from inside a machine.
 set -euo pipefail
 
-virtax=bf3935b3bb98504a0aa856fa5e8390eda201132e
-release=0.1.20
+virtax=c189415981f80989940ab465824fb8fbcee7ba24
+release=0.1.23
 version=6.18.66
 source_sha256=ec20b4abccab56c0656ae93aa869d650b3436edb6a88cf557b66fb44911811a9
 

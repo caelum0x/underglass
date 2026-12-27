@@ -1,8 +1,16 @@
-![Underglass: the machine says nothing. We can still see why.](brand/cover.png)
+# Underglass: a virtax machine says nothing. See why.
 
-Underglass reads running [virtax](https://virtax.dev) machines from outside, so that a machine which
-answers nothing can still tell what it waits for, what runs in it and what has taken itself off the
-lists, with nothing installed inside it.
+Reads a running [virtax](https://virtax.dev) machine from its host, with nothing installed inside it.
+
+```sh
+sudo underglass explain mch_…
+```
+
+![What it prints for a hung test guest](docs/pictures/live.png)
+
+The picture is real output for a test guest hung on purpose: virtax 0.1.23's kernel under QEMU,
+read from a copy of its memory ([how](proof/qemu.sh), [the text](media/recordings/live-hang.txt)).
+On a virtax worker it reads the running machine.
 
 [The film, 2 min 46 s](media/underglass.mp4) · [Start in five minutes](docs/start.md) ·
 [Commands](docs/commands/README.md) · [How it reads](docs/how-it-reads.md) ·
@@ -48,7 +56,8 @@ Then `sudo underglass top`, `sudo underglass watch`, `sudo underglass explain mc
 | Processes, open files, sockets, mapped memory, kernel stacks | `ps`, `proc` | live, equal to the machine's own `/proc` |
 | Loaded modules and BPF programs, and executable memory nobody owns | `lsmod`, `bpf` | live, no false alarm |
 | Out of memory and a tainted kernel, as the guest's kernel reports them | `watch` | live |
-| Panic, oops, lockup, hung task and warning records | `watch` | recognised; not yet seen on a live machine |
+| A panicked kernel's log | `log` | a test guest under QEMU ([text](media/recordings/live-crash.txt)); not yet on a virtax machine |
+| Panic, oops, lockup, hung task and warning records raised as findings | `watch` | recognised; not yet seen on a live machine |
 | A process missing from the task list or PID index | `hidden`, `scan` | **on a changed copy of a real machine's memory** |
 | A module missing from its lists | `hidden`, `scan` | **on a changed copy of a real machine's memory** |
 
@@ -89,15 +98,33 @@ The daemon and objects proofs passed again on the finished code, runs
 The daemon can only read: it holds no capability, and seccomp refuses every other ioctl, sockets and
 new programs (`sudo underglass sandbox` tries each).
 
+## Damaged memory
+
+virtax changed its guest kernel on 26 and 27 December; a profile for it was added the same day.
+`ug-damage` makes 2,400 damaged copies of a real machine's memory and of the profile (bits flipped,
+pages wiped, huge lengths, crossed and circular pointers, memory cut short, broken profile files)
+and runs every reader on each. It fails a case for a panic, a reader over 1 s or a heap over 1 GB.
+
+```sh
+cargo run --release -p ug-damage -- machine.mem
+```
+
+On 27 December: 2,400 cases on the memory of a real virtax 0.1.20 machine, none failed; the slowest
+reader took 0.31 s and the heap stayed under 239 MB. The first runs found a panic on a lying profile,
+walks that did not end or took over a second, and a profile file that unpacked without limit. They are
+fixed, with [tests](crates/ug-damage/tests/hostile.rs). This is one seed of random damage, not a
+hostile guest.
+
 ## What it cannot see
 
 - Attacks that change only data; a rootkit that forges every view, or restores bytes between scans.
 - Patched kernel code, hooked tables and secrets in memory: there is **no check** for these.
-- Hiding has not been tried inside a running machine, and the readers have not been attacked or
-  fuzzed by a hostile guest.
+- Hiding has not been tried inside a running machine, and no hostile guest has attacked the
+  readers. They are run against damaged copies of real memory (below).
 - A running machine moves: a read is not one instant's picture, so a finding must be seen twice.
 - No measurement shows that a machine never stalls while it is read.
-- One guest kernel (6.18.66, x86-64). No arm64. Memory plugged in while running is not read.
+- Two builds of one guest kernel (6.18.66, x86-64): virtax 0.1.20's and 0.1.23's. For 0.1.23 the
+  symbols come from its image and the structure layouts still from 0.1.20's build. No arm64. Memory plugged in while running is not read.
 - The largest fleet measured is 8 machines, on one worker. The worker itself is trusted.
 
 ## What was made during the hackathon

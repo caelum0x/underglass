@@ -64,6 +64,25 @@ export function explain() {
   };
 }
 
+/** A machine hung on purpose on 27 December, on the kernel virtax ships that day. */
+export function live() {
+  const r = recording('live-hang');
+  return {
+    title: 'underglass explain',
+    source: 'a test guest under QEMU on virtax 0.1.23’s kernel, its disk made to stop answering',
+    rows: [
+      prompt('underglass explain mch_hung'),
+      ...rows(r.from(/^This machine is waiting/, 3), 'key'),
+      gap(),
+      row(r.line(/^busybox \(pid/)),
+      ...rows(r.from(/^busybox \(pid/, 7).slice(1), 'dim'),
+      gap(),
+      row(r.line(/^disk vda/)),
+      ...rows(r.lines(/write of \d+ bytes/), 'key'),
+    ],
+  };
+}
+
 export function console_() {
   const r = recording('console-stuck');
   return {

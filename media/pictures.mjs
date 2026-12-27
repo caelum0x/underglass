@@ -16,6 +16,7 @@ const pictures = join(media, '..', 'docs', 'pictures');
 const brand = join(media, '..', 'brand');
 
 const STILLS = {
+  live: shots.live,
   silent: shots.silent,
   reason: shots.reason,
   explain: shots.explain,

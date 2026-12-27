@@ -1,6 +1,8 @@
 //! What a process holds open: its table of descriptors, and what stands behind
 //! each of them.
 
+use std::collections::HashMap;
+
 use serde::Serialize;
 use ug_kernel::{Kernel, KernelError};
 
@@ -128,10 +130,18 @@ pub fn open_files(kernel: &Kernel, address: u64) -> Result<Vec<OpenFile>, Kernel
     steady(kernel, || {
         let task = Snapshot::take(kernel, "task_struct", address)?;
         let root = root(kernel, &task);
+        // Descriptors often share one `struct file`, and a broken table names one
+        // in all of its 65,536 slots: each is read once.
+        let mut read: HashMap<u64, Option<OpenFile>> = HashMap::new();
         Ok(descriptors(kernel, &task)?
             .into_iter()
             // One descriptor that changes under the reader does not lose the rest.
-            .filter_map(|(descriptor, file)| open_file(kernel, descriptor, file, root).ok())
+            .filter_map(|(descriptor, file)| {
+                let found = read
+                    .entry(file)
+                    .or_insert_with(|| open_file(kernel, descriptor, file, root).ok());
+                found.clone().map(|open| OpenFile { descriptor, ..open })
+            })
             .collect())
     })
 }

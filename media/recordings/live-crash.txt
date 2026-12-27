@@ -1,0 +1,63 @@
+# the same kind of guest, taken down on purpose with sysrq; 27 December 2026 (proof/qemu.sh)
+
+$ underglass log mch_crashed --last 60
+[    9.722576] sr 1:0:0:0: Attached scsi generic sg0 type 5
+[    9.766254] sched_clock: Marking stable (9713093452, 52702017)->(10381550549, -615755080)
+[    9.771579] registered taskstats version 1
+[    9.777404] Loading compiled-in X.509 certificates
+[    9.835889] Demotion targets for Node 0: null
+[    9.844323] PM:   Magic number: 6:472:684
+[    9.844854] mem full: hash matches
+[    9.845151] netconsole: network logging started
+[    9.849671] cfg80211: Loading compiled-in X.509 certificates for regulatory database
+[    9.869260] kworker/u4:0 (56) used greatest stack depth: 15016 bytes left
+[    9.890965] input: ImExPS/2 Generic Explorer Mouse as /devices/platform/i8042/serio1/input/input3
+[    9.898228] Loaded X.509 cert 'sforshee: 00b28ddf47aef9cea7'
+[    9.900107] Loaded X.509 cert 'wens: 61c038651aabdcf94bd0ac7ff06c7248db18c600'
+[    9.905572] ALSA device list:
+[    9.905994]   No soundcards found.
+[    9.908426] faux_driver regulatory: Direct firmware load for regulatory.db failed with error -2
+[    9.910630] cfg80211: failed to load regulatory.db
+[   10.042105] Freeing unused kernel image (initmem) memory: 3180K
+[   10.042676] Write protecting the kernel read-only data: 32768k
+[   10.047252] Freeing unused kernel image (text/rodata gap) memory: 340K
+[   10.058087] Freeing unused kernel image (rodata/data gap) memory: 1692K
+[   10.561129] x86/mm: Checked W+X mappings: passed, no W+X pages found.
+[   10.563273] Run /init as init process
+[   10.563326]   with arguments:
+[   10.563358]     /init
+[   10.563388]   with environment:
+[   10.563434]     HOME=/
+[   10.563488]     TERM=linux
+[   10.775579] busybox (59) used greatest stack depth: 13888 bytes left
+[   10.899129] underglass-live: start of crashed
+[   13.925137] about to take the kernel down
+[   13.936684] sysrq: Trigger a crash
+[   13.937538] Kernel panic - not syncing: sysrq triggered crash
+[   13.938896] CPU: 0 UID: 0 PID: 66 Comm: busybox Not tainted 6.18.66 #1 PREEMPT(voluntary) 
+[   13.939358] Hardware name: QEMU Standard PC (i440FX + PIIX, 1996), BIOS 1.16.3-debian-1.16.3-2 04/01/2014
+[   13.940030] Call Trace:
+[   13.941584]  <TASK>
+[   13.942265]  vpanic+0x30b/0x360
+[   13.943143]  panic+0x5e/0x60
+[   13.943294]  sysrq_handle_crash+0x15/0x20
+[   13.943518]  __handle_sysrq+0xba/0x170
+[   13.943699]  write_sysrq_trigger+0x54/0x70
+[   13.943878]  proc_reg_write+0x54/0xa0
+[   13.944098]  vfs_write+0xf6/0x450
+[   13.944298]  ? count_memcg_events+0xb1/0x170
+[   13.944492]  ? handle_mm_fault+0xaf/0x2b0
+[   13.944678]  ksys_write+0x68/0xe0
+[   13.944834]  do_syscall_64+0xa4/0x300
+[   13.945064]  entry_SYSCALL_64_after_hwframe+0x77/0x7f
+[   13.945594] RIP: 0033:0x47b7a0
+[   13.946384] Code: 40 00 48 c7 c2 e0 ff ff ff f7 d8 64 89 02 48 c7 c0 ff ff ff ff eb b7 0f 1f 00 80 3d e8 85 16 00 00 74 17 b8 01 00 00 00 0f 05 <48> 3d 00 f0 ff ff 77 58 c3 0f 1f 80 00 00 00 00 48 83 ec 28 48 89
+[   13.947266] RSP: 002b:00007fff3052e4e8 EFLAGS: 00000202 ORIG_RAX: 0000000000000001
+[   13.947603] RAX: ffffffffffffffda RBX: 0000000000000001 RCX: 000000000047b7a0
+[   13.947868] RDX: 0000000000000002 RSI: 000000000b5c0710 RDI: 0000000000000001
+[   13.948201] RBP: 000000000b5c0710 R08: 0000000000000000 R09: 00000000005e2740
+[   13.948482] R10: 0000000000446ca0 R11: 0000000000000202 R12: 0000000000000002
+[   13.948765] R13: 000000000b5bf3a0 R14: 0000000000000001 R15: 00007fff3052e550
+[   13.949180]  </TASK>
+[   13.950237] Kernel Offset: 0xa000000 from 0xffffffff81000000 (relocation range: 0xffffffff80000000-0xffffffffbfffffff)
+[   13.951299] ---[ end Kernel panic - not syncing: sysrq triggered crash ]---

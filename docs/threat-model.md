@@ -15,7 +15,7 @@
 | To switch the watcher off | Nothing of Underglass is inside | by design |
 | To take a process off the task list and PID index | the slab and run queue views still hold it | on a changed copy of a real machine's memory |
 | To take a module off its lists | the address tree and executable pages still hold it | on a changed copy |
-| To loop or crash the reader with forged pointers and counts | bounded walks, no cycles, no `unsafe` in the crates that parse guest memory | unit tests and design; **not attacked or fuzzed yet** |
+| To loop or crash the reader with forged pointers and counts | bounded walks, no cycles, no `unsafe` in the crates that parse guest memory | 2,400 damaged copies of a real machine's memory and profile (`ug-damage`); **not attacked by a hostile guest** |
 | To forge a trouble notice from a program | only records the kernel itself wrote are believed | proven on a live machine |
 | To write terminal escapes into the operator's screen | control characters are shown, not sent | unit tested |
 | To hide between two scans, or restore bytes before one | nothing | not defended |

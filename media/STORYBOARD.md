@@ -34,3 +34,11 @@ what is said stands on screen, over terminals filled from `media/recordings/`. M
   sentences in the sans face are ours and are not part of any output.
 - The prompts over the lines of 25 December are the commands of `killers/run.sh` at that commit,
   shortened.
+
+## The next cut (not rendered yet)
+
+A judge decides in the first ten seconds, and the file above spends them on a date. The next cut
+opens with the answer: 0:00 the command `underglass explain mch_…` and its three lines, 0:06 "Nothing
+is installed in the machine", then the silent machine of 25 December as now. Its recording comes from
+an open run on a virtax machine; `media/recordings/live-hang.txt` is a QEMU guest and may stand in
+only with that said on screen.

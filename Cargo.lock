@@ -438,6 +438,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "ug-damage"
+version = "0.1.0"
+dependencies = [
+ "flate2",
+ "serde_json",
+ "ug-kernel",
+ "ug-mem",
+ "ug-objects",
+ "ug-profile",
+]
+
+[[package]]
 name = "ug-kernel"
 version = "0.1.0"
 dependencies = [
