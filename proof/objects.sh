@@ -78,6 +78,12 @@ S=$(timeout 60 vx machine create "$spare" --name stuck --memory 2G --net eth0="$
 echo "a second machine, started on the full host: $S"
 sleep 40
 check "the second machine answers no command" bash -c "! timeout 20 vx machine exec $S -- true >/dev/null 2>&1"
+# What a person sees of it, kept word for word.
+{
+    printf '$ vx machine exec %s -- true\n' "$S"
+    timeout 60 vx machine exec "$S" -- true 2>&1
+    echo "exit status $?"
+} | tee silent.txt
 
 say "explain the running machine whose sync hangs"
 under explain "$M" | tee hung.txt
