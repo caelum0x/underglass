@@ -5,7 +5,7 @@
 mod files;
 mod maps;
 mod memory;
-mod path;
+pub mod path;
 mod sockets;
 
 use serde::Serialize;

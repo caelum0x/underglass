@@ -11,8 +11,8 @@ pub mod cli;
 pub mod detail;
 mod flags;
 pub mod module;
-mod snapshot;
-mod steady;
+pub mod snapshot;
+pub mod steady;
 pub mod task;
 pub mod wait;
 

@@ -1,0 +1,16 @@
+name: account
+on:
+  workflow_dispatch: {}
+  push:
+    branches: [v3]
+    paths: ["crates/**", "profiles/**", "proof/**", "host/**", ".github/workflows/account.yml"]
+permissions: { contents: read }
+jobs:
+  account:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: cargo build --quiet --release
+      - run: bash host/up.sh
+      - run: bash proof/account.sh target/release

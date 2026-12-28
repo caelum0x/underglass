@@ -1,0 +1,22 @@
+[package]
+name = "ug-account"
+description = "Whose is every page of a virtax machine: what a fork wrote, what changed between two states, which machine of a fleet differs, and what stands at an address"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+clap.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+ug-kernel.workspace = true
+ug-mem.workspace = true
+ug-objects = { path = "../ug-objects" }
+ug-profile.workspace = true
+ug-session.workspace = true
+iced-x86 = { version = "1.21", default-features = false, features = ["std", "decoder", "intel", "instr_info"] }
+
+[target.'cfg(target_os = "linux")'.dependencies]
+ug-abi = { path = "../ug-abi" }

@@ -15,7 +15,16 @@ pub enum Exit {
 /// The command could not do its work. A wrong command line exits with 2.
 pub const FAILED: u8 = 3;
 
-pub const TABLE: &str = "Exit codes:
+pub const TABLE: &str = "Commands of their own programs, each with --help:
+  explain  what a silent machine waits for
+  memory   whose every page is; on a fork, what it wrote since it started
+  diff     what happened between two states of a machine
+  odd      the one machine of a fleet that is not like the others
+  crash    why a kernel died, and who held the memory
+  addr     what stands at an address
+  ps, proc, lsmod, bpf, hidden   what runs inside
+
+Exit codes:
   0  done, nothing found
   1  at least one finding
   2  the command line is wrong
