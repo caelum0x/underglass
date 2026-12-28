@@ -3,7 +3,7 @@
 ## What you need
 
 - A virtax worker (x86-64, Linux, the host module loaded) and root on it. Proven with virtax 0.1.23.
-- Machines on the guest kernel virtax publishes, 6.18.66 (the builds in 0.1.20, 0.1.21 and 0.1.23; not the one in 0.1.22). Underglass refuses a kernel it has no
+- Machines on the guest kernel virtax publishes, 6.18.66 (the builds in 0.1.20, 0.1.21 and 0.1.23 to 0.1.25; not the one in 0.1.22). Underglass refuses a kernel it has no
   profile for.
 - Rust 1.89 or newer, to build.
 
@@ -47,9 +47,10 @@ sudo underglass dump mch_… machine.mem    # sparse, readable by its owner only
 
 # anywhere
 cargo run --release -p ug-cli -- log machine.mem
-cargo build --release -p ug-cli -p ug-objects
+cargo build --release -p ug-cli -p ug-objects -p ug-account
 target/release/underglass ps machine.mem
 target/release/underglass explain machine.mem
+target/release/underglass memory machine.mem
 ```
 
 A dump holds every secret the machine held. Delete it when you are done.

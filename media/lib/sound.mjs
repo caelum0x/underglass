@@ -23,6 +23,8 @@ export function sound(file, seconds, { scenes, keys }, frame, voices) {
   const starts = [0, ...scenes.filter((at) => at > 0)];
   if (voices.length !== starts.length) throw new Error(`${voices.length} lines for ${starts.length} scenes`);
   voices.forEach((path, n) => {
+    // A scene whose line is not spoken yet keeps its headline and its clicks.
+    if (!path) return;
     const wave = speech(path);
     const from = starts[n] + VOICE_AFTER;
     const until = starts[n + 1] ?? seconds;

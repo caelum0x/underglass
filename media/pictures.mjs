@@ -28,6 +28,11 @@ const STILLS = {
   inside: shots.inside,
   lockdown: shots.lockdown,
   proof: shots.proof,
+  memory: shots.memory,
+  between: shots.between,
+  odd: shots.odd,
+  address: shots.address,
+  starved: shots.starved,
 };
 
 /** What the covers show: the answer, short enough to read on a phone. */

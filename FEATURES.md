@@ -22,7 +22,7 @@ State on 27 December, on virtax 0.1.23. The pictures of the rows marked proven o
 | 11 | Hooked table detection | syscall, interrupt and ops pointers leaving known text | not built |
 | 12 | Unowned executable pages | executable memory no module, BPF program or probe owns | no false alarm proven; finding one: dump. Code inside a BPF JIT pack is counted, not reported |
 | 13 | Secrets gate | a template with a private key or token is refused before forking | not built |
-| 14 | Fork diff | `underglass diff a b` | not built |
+| 14 | State and fork diff | `underglass diff a b`: changed pages by owner; programs, sockets, files, modules and log lines that came or went | dump (QEMU guest of virtax's kernel); `proof/account.sh` not yet run |
 | 15 | Shared hash tree | one root per scan; forks share unchanged subtrees | not built |
 | 16 | Signed scan records | ed25519 record chained to the parent root | not built |
 | 17 | Watch mode | a finding told once, with first-seen time, cleared when gone | proven for kernel notices; for findings: dump |
@@ -38,6 +38,10 @@ State on 27 December, on virtax 0.1.23. The pictures of the rows marked proven o
 | 27 | Machines over 3 GiB, plugged memory | the vmm's memory map honoured | part: the split at 3 GiB is unit tested only; plugged memory is not read |
 | 28 | arm64 and other guest kernels | more profiles | not built |
 | 29 | Why is it silent | `log`, `console` and `explain` on a machine that answers nothing | proven |
+| 30 | Whose every page is | `underglass memory`: one owner for every frame; on a fork, only the pages it holds of its own | dump of a real machine; a fork's own pages: `proof/account.sh`, not yet run |
+| 31 | The machine that differs | `underglass odd`: what only one machine of a fleet runs, listens on, loads or keeps | dump (QEMU guests and real machines' memory) |
+| 32 | What is at an address | `underglass addr`: symbol, structure field, file byte, stack, owner | dump of a real machine |
+| 33 | Why it died | `underglass crash`: panic, process and parents, faulting instruction and registers, memory at death | panics: QEMU guests; a faulting instruction: only from a report written by hand against real code |
 
 ## Not yet shown
 

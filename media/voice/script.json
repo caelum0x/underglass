@@ -12,5 +12,10 @@
   "It shows what runs inside, without asking inside. Seven of seven processes matched the machine's own list.",
   "It can also spot a process that takes itself off the lists. So far, we have shown that only on a changed copy of real memory.",
   "It doesn't see everything. Patched kernel code, for example, is not checked.",
-  "The machine says nothing. We can still see why."
+  "The machine says nothing. We can still see why.",
+  "It says whose every page of a machine is. This heap, that file, this cache of the kernel.",
+  "Give it two states, and it tells what happened in between: what started, what opened a port, what arrived.",
+  "Give it a fleet, and it names the one machine that is not like the others.",
+  "Any address becomes a name. Here, a field of one process, read from raw memory.",
+  "A machine that ran out of memory says which program took it, after it has died."
 ]

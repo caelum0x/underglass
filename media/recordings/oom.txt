@@ -1,0 +1,100 @@
+# a guest set to panic when out of memory, then filled
+# virtax's published guest kernel (release 0.1.25) booted under QEMU with 256 MiB, its memory saved from outside; no virtax host
+
+$ underglass crash oom.mem
+The kernel panicked: Out of memory: compulsory panic_on_oom is enabled.
+It was running /bin/busybox sh -c x=$(/bin/busybox tr "\0" a </dev/zero); echo $x >/dev/null (66), started by /bin/busybox sh /init (1).
+At that moment 3.8 MiB was free (1 %). Programs held 128.0 MiB (50 %), cached and in-memory files 61.9 MiB (24 %).
+The largest holders: busybox (66) anonymous 127.8 MiB, shared memory /tmp/session-cache.bin 60.0 MiB, /bin/busybox 1.9 MiB.
+
+the way there
+    dump_stack_lvl+0x53
+    dump_header+0x3f
+    out_of_memory+0xbc
+    __alloc_frozen_pages_noprof+0x10fc
+    alloc_pages_mpol+0x43
+    vma_alloc_folio_noprof+0x6b
+    __handle_mm_fault+0x745
+    handle_mm_fault+0x142
+    do_user_addr_fault+0x173
+    exc_page_fault+0x61
+    asm_exc_page_fault+0x26
+
+memory when it died
+
+ 128.0 MiB  memory of processes
+             127.8 MiB  busybox (66) anonymous
+                92 KiB  busybox (66) heap
+                24 KiB  busybox (67) heap
+                20 KiB  busybox (65) data of busybox
+                20 KiB  busybox (66) data of busybox
+                20 KiB  busybox (67) data of busybox
+                20 KiB  init (1) data of busybox
+                16 KiB  init (1) heap
+                80 KiB  everything else
+
+  61.9 MiB  cached files
+              60.0 MiB  shared memory /tmp/session-cache.bin
+               1.9 MiB  /bin/busybox
+                 4 KiB  /init
+
+  34.2 MiB  kernel image
+              21.7 MiB  kernel code
+               8.3 MiB  kernel constants
+               3.1 MiB  kernel data
+               1.0 MiB  kernel zeroed data
+
+   8.4 MiB  reserved at boot
+               8.4 MiB  taken before the page allocator ran (early tables, per-processor data)
+
+   7.0 MiB  kernel objects (slab)
+               1.8 MiB  kernfs_node_cache
+               364 KiB  ftrace_event_field
+               328 KiB  radix_tree_node
+               320 KiB  kmalloc-1k
+               320 KiB  names_cache
+               288 KiB  kmalloc, large
+               288 KiB  kmalloc-2k
+               256 KiB  task_struct
+               3.0 MiB  everything else
+
+   4.2 MiB  vmalloc
+
+   4.0 MiB  the page array
+               4.0 MiB  page descriptors
+
+   3.8 MiB  free
+
+   2.0 MiB  BPF programs
+               2.0 MiB  compiled BPF
+
+   928 KiB  kernel stacks
+                16 KiB  busybox (65)
+                16 KiB  busybox (66)
+                16 KiB  busybox (67)
+                16 KiB  cpuhp/0 (20)
+                16 KiB  init (1)
+                16 KiB  irq/9-acpi (31)
+                16 KiB  kauditd (25)
+                16 KiB  kcompactd0 (29)
+               800 KiB  everything else
+
+   776 KiB  page tables
+
+   636 KiB  kernel, page by page
+               636 KiB  allocated by drivers and the kernel
+
+the last the kernel said before
+    15845 total pagecache pages
+    0 pages in swap cache
+    Free swap  = 0kB
+    Total swap = 0kB
+    65406 pages RAM
+    0 pages HighMem/MovableOnly
+    11823 pages reserved
+    Tasks state (memory values in pages):
+    [  pid  ]   uid  tgid total_vm      rss rss_anon rss_file rss_shmem pgtables_bytes swapents oom_score_adj name
+    [     65]     0    65      567      361       13        1       347    36864        0             0 busybox
+    [     66]     0    66    40504    33104    32735        1       368   311296        0             0 busybox
+    [     67]     0    67      567      365       17        1       347    36864        0             0 busybox
+

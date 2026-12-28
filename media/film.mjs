@@ -8,7 +8,7 @@
 
 import { spawn, execFileSync } from 'node:child_process';
 import { once } from 'node:events';
-import { mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
@@ -24,9 +24,11 @@ const stills = process.argv.find((a) => a.startsWith('--at='))?.slice(5).split('
 
 /** Voice and clicks under a silent film, written to media/underglass.mp4. */
 function addSound(silent, cues) {
-  const spoken = readdirSync(join(media, 'voice')).filter((name) => name.endsWith('.ogg')).sort().map((name) => {
-    const wav = join(out, name.replace('.ogg', '.wav'));
-    execFileSync('ffmpeg', ['-y', '-v', 'error', '-i', join(media, 'voice', name), '-ac', '1', '-ar', '48000', '-c:a', 'pcm_s16le', wav]);
+  const spoken = scenes().map(({ voice }) => {
+    const ogg = join(media, 'voice', `${voice}.ogg`);
+    if (!existsSync(ogg)) return null;
+    const wav = join(out, `${voice}.wav`);
+    execFileSync('ffmpeg', ['-y', '-v', 'error', '-i', ogg, '-ac', '1', '-ar', '48000', '-c:a', 'pcm_s16le', wav]);
     return wav;
   });
   const track = join(out, 'sound.wav');

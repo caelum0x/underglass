@@ -1,0 +1,71 @@
+# every page of a real virtax 0.1.23 machine, from the memory that run kept
+# https://github.com/caelum0x/underglass/actions/runs/52118395996
+
+$ underglass memory machine.mem --top 6
+2.00 GiB of memory, every page accounted for.
+1.89 GiB (94 %) is free inside the guest: the host keeps it for a machine that uses none of it.
+4.0 MiB (0 %) is what programs themselves hold.
+
+  1.89 GiB  free
+
+  34.2 MiB  kernel image
+              21.7 MiB  kernel code
+               8.3 MiB  kernel constants
+               3.1 MiB  kernel data
+               1.0 MiB  kernel zeroed data
+
+  32.0 MiB  the page array
+              32.0 MiB  page descriptors
+
+  11.0 MiB  reserved at boot
+              11.0 MiB  taken before the page allocator ran (early tables, per-processor data)
+
+  10.3 MiB  kernel objects (slab)
+               1.8 MiB  kernfs_node_cache
+               1.2 MiB  kmalloc, large
+               1.2 MiB  kmalloc-4k
+               416 KiB  task_struct
+               380 KiB  ftrace_event_field
+               320 KiB  kmalloc-1k
+               5.0 MiB  everything else
+
+  10.3 MiB  cached files
+               3.8 MiB  /usr/bin/perl
+               1.9 MiB  /usr/lib/x86_64-linux-gnu/libc.so.6
+               1.2 MiB  raw blocks of disk 253:0
+               956 KiB  /usr/lib/x86_64-linux-gnu/libm.so.6
+               640 KiB  ext4 file without a name
+               360 KiB  /usr/lib/locale/C.utf8/LC_CTYPE
+               1.5 MiB  everything else
+
+   6.3 MiB  vmalloc
+
+   4.0 MiB  memory of processes
+               1.4 MiB  perl (68) heap
+               832 KiB  root (1) anonymous
+               232 KiB  perl (69) heap
+               228 KiB  root (1) heap
+               168 KiB  root (1) data of a572a17b0efcf78c2f5e5c21a8a8625a5e531c5cbda22a475b78d95919362f32
+                76 KiB  perl (68) data of perl
+               1.0 MiB  everything else
+
+   3.2 MiB  kernel, page by page
+               3.2 MiB  allocated by drivers and the kernel
+
+   2.0 MiB  BPF programs
+               2.0 MiB  compiled BPF
+
+   992 KiB  kernel stacks
+                16 KiB  cpuhp/0 (20)
+                16 KiB  irq/24-ACPI:Ged (43)
+                16 KiB  jbd2/vda-8 (59)
+                16 KiB  kauditd (25)
+                16 KiB  kcompactd0 (29)
+                16 KiB  kdevtmpfs (21)
+               896 KiB  everything else
+
+   840 KiB  page tables
+
+    12 KiB  kernel modules
+                12 KiB  virtax_guest
+

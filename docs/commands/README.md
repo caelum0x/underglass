@@ -20,6 +20,7 @@ Options every command takes: `--json`, and `--profile FILE` for a kernel profile
 | [`log`](log.md) | The kernel's log, read from its ring buffer in memory. |
 | [`console`](console.md) | What programs last wrote to the serial console, from the driver's transmit buffer: often the start program's own last words. |
 | [`info`](info.md) | Where the kernel of a machine stands, what it is, and what reading it cost. |
+| [`crash`](crash.md) | Says why a kernel died: what it said, the process it was serving and its parents, the instruction it stopped at with each register named, the trace, and who held the memory at that moment. |
 
 ## What runs inside
 
@@ -30,6 +31,15 @@ Options every command takes: `--json`, and `--profile FILE` for a kernel profile
 | [`lsmod`](lsmod.md) | The modules by four views and an account of executable memory: every page mapped as code should have an owner. |
 | [`bpf`](bpf.md) | The BPF programs loaded in a machine, with the id and tag the kernel gave them. |
 | [`hidden`](hidden.md) | Processes and modules missing from the lists they should be on, and code nobody owns. |
+
+## Where the memory went
+
+| Command | What it does |
+|---|---|
+| [`memory`](memory.md) | Says whose every page of a machine is: each process's heap, stack and libraries, each cached file by its path, each kernel cache by name. |
+| [`diff`](diff.md) | Says what happened between two states of a machine: which pages changed and whose they are now and were before, which programs started and ended, which ports opened, which files came and went, and what the kernel said. |
+| [`odd`](odd.md) | Names the one machine of a fleet that is not like the others, and in what: a program, a listening port, a connection, a module, a BPF program or a file only it has. |
+| [`addr`](addr.md) | Says what stands at an address: a function and how far into it, a field of one process's structure, a byte of a cached file, a place on a kernel stack. |
 
 ## The worker
 

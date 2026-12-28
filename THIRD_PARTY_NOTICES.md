@@ -39,6 +39,7 @@ programs and requests are read the way the kernel's sources describe them (Linux
 | Crate | Licence |
 |---|---|
 | clap | MIT OR Apache-2.0 |
+| iced-x86 (the x86 instruction decoder of `underglass crash`) | MIT |
 | flate2 | MIT OR Apache-2.0 |
 | libc | MIT OR Apache-2.0 |
 | serde, serde_json | MIT OR Apache-2.0 |

@@ -1,7 +1,7 @@
 // Writes docs/commands/, one page a command: the words are ours, the options are what the built
 // program prints for --help, and the example is a recording.
 //
-//   cargo build --release -p ug-cli -p ug-objects
+//   cargo build --release -p ug-cli -p ug-objects -p ug-account
 //   node media/commands.mjs FOLDER-of-the-built-programs
 
 import { execFileSync } from 'node:child_process';
@@ -15,7 +15,8 @@ const built = resolve(process.argv[2] ?? join(media, '..', 'target', 'release'))
 
 const recorded = (name, keep = 40) => {
   const lines = readFileSync(join(media, 'recordings', `${name}.txt`), 'utf8').trimEnd().split('\n');
-  const source = lines.find((line) => line.startsWith('# https://')).slice(2);
+  // A recording made from a run names it; another says in its second line what it is of.
+  const source = (lines.find((line) => line.startsWith('# https://')) ?? lines[1]).slice(2);
   const body = lines.filter((line) => !line.startsWith('#'));
   while (body[0] === '') body.shift();
   const shown = body.slice(0, keep);
@@ -44,6 +45,10 @@ const COMMANDS = [
   ['A machine that answers nothing', 'info',
     'Where the kernel of a machine stands, what it is, and what reading it cost.', '',
     recorded('info-stuck')],
+  ['A machine that answers nothing', 'crash',
+    'Says why a kernel died: what it said, the process it was serving and its parents, the instruction it stopped at with each register named, the trace, and who held the memory at that moment.',
+    'Exit status 1 when the kernel panicked or faulted. `--report FILE` explains a fault saved from a console against this machine\'s memory. Instructions are shown where the kernel reported a faulting one; a panic the kernel called itself has none.',
+    recorded('oom', 34)],
   ['What runs inside', 'ps',
     'The processes, found four ways: task list, PID index, slabs and run queues. A living process that one of the first two does not hold is marked HIDDEN.',
     'NSPID is the number as the process counts itself inside its container. Exit status 0: it lists; `hidden` judges.',
@@ -60,6 +65,20 @@ const COMMANDS = [
     'Processes and modules missing from the lists they should be on, and code nobody owns.',
     'Exit status 1 when there is a finding, 0 when there is none, 3 when it could not look. The example is a copy of a machine\'s memory in which one process was taken out of its lists with `cargo run -p ug-objects --example hide_in_copy`.',
     recorded('hidden')],
+  ['Where the memory went', 'memory',
+    'Says whose every page of a machine is: each process\'s heap, stack and libraries, each cached file by its path, each kernel cache by name. On a running fork it counts the pages the fork holds of its own: what it costs its host beyond the point it came from.',
+    'Memory that is free inside the guest but held by the host, and file cache that could be dropped, are said first. `--all` counts every page of a running machine; `--map FILE` writes the owner of every frame.',
+    recorded('memory', 34)],
+  ['Where the memory went', 'diff',
+    'Says what happened between two states of a machine: which pages changed and whose they are now and were before, which programs started and ended, which ports opened, which files came and went, and what the kernel said.',
+    'The first state is a dump; the second a dump or the running machine.', recorded('diff', 34)],
+  ['Where the memory went', 'odd',
+    'Names the one machine of a fleet that is not like the others, and in what: a program, a listening port, a connection, a module, a BPF program or a file only it has.',
+    'Takes three machines or more; `--all` takes every machine of the worker. Exit status 1 when one differs. It compares what machines do, and says nothing about whether that is wrong.',
+    recorded('odd')],
+  ['Where the memory went', 'addr',
+    'Says what stands at an address: a function and how far into it, a field of one process\'s structure, a byte of a cached file, a place on a kernel stack.',
+    'Takes `0x…`, `phys:0x…`, a symbol or `symbol+0x10`; `--words N` names what the next words point to.', recorded('addr')],
   ['The worker', 'daemon',
     'Follows every machine of the worker, scans what is new or has written much, and tells each finding and notice once.',
     'Started by the service that `install` puts in place. It locks itself down before it reads the first machine.', null],
@@ -99,7 +118,9 @@ const COMMANDS = [
   ['Setup', 'man', 'The manual page, or one for every command into a folder.', '', null],
 ];
 
-const companions = new Set(['ps', 'proc', 'lsmod', 'bpf', 'hidden', 'explain']);
+const companions = new Set([
+  'ps', 'proc', 'lsmod', 'bpf', 'hidden', 'explain', 'memory', 'diff', 'odd', 'addr', 'crash',
+]);
 const GLOBALS = /^\s+(--profile|--json|--config|--socket|-h,|-V,)/;
 
 function help(name) {

@@ -1,0 +1,113 @@
+# one guest, two states: between them a file arrives, one goes, programs start and a port opens
+# virtax's published guest kernel (release 0.1.25) booted under QEMU with 256 MiB, its memory saved from outside; no virtax host
+
+$ underglass diff before.mem after.mem
+In 31 s 20.9 MiB of memory changed.
+Most of it now holds shared memory /tmp/upload.tar (12.5 MiB), proc_inode_cache (192 KiB), page tables (188 KiB).
+Started: /bin/busybox nc -l -p 5432 (73), /bin/busybox sleep 100000 (74), /bin/busybox sleep 100000 (82), 1 more.
+Ended: /bin/busybox sleep 2 (69), /bin/busybox sleep 12 (70).
+Newly listening: busybox on [::]:5432.
+No longer in memory: shared memory /tmp/data.bin (4.0 MiB).
+
+changed pages, by what holds them now
+
+  12.5 MiB  cached files
+              12.5 MiB  shared memory /tmp/upload.tar
+
+   5.9 MiB  free
+
+  1000 KiB  kernel objects (slab)
+               192 KiB  proc_inode_cache
+               112 KiB  task_struct
+                80 KiB  dentry
+                80 KiB  signal_cache
+                44 KiB  radix_tree_node
+                40 KiB  sighand_cache
+                36 KiB  kmalloc-cg-192
+                32 KiB  mm_struct
+                28 KiB  maple_node
+                28 KiB  vm_area_struct
+                24 KiB  shmem_inode_cache
+                20 KiB  ftrace_event_field
+               284 KiB  everything else
+
+   432 KiB  the page array
+               432 KiB  page descriptors
+
+   344 KiB  reserved at boot
+               344 KiB  taken before the page allocator ran (early tables, per-processor data)
+
+   260 KiB  memory of processes
+                20 KiB  busybox (73) data of busybox
+                20 KiB  busybox (74) data of busybox
+                20 KiB  busybox (82) data of busybox
+                20 KiB  busybox (83) data of busybox
+                12 KiB  busybox (65) heap
+                12 KiB  busybox (73) anonymous
+                12 KiB  busybox (73) stack
+                12 KiB  busybox (74) anonymous
+                12 KiB  busybox (74) stack
+                12 KiB  busybox (82) anonymous
+                12 KiB  busybox (82) stack
+                12 KiB  busybox (83) anonymous
+                84 KiB  everything else
+
+   200 KiB  kernel image
+               128 KiB  kernel data
+                72 KiB  kernel zeroed data
+
+   188 KiB  page tables
+
+    72 KiB  kernel stacks
+                16 KiB  busybox (74)
+                 8 KiB  busybox (82)
+                 8 KiB  busybox (83)
+                 4 KiB  busybox (65)
+                 4 KiB  busybox (67)
+                 4 KiB  busybox (73)
+                 4 KiB  init (1)
+                 4 KiB  kcompactd0 (29)
+                 4 KiB  ksoftirqd/0 (15)
+                 4 KiB  kworker/0:2 (51)
+                 4 KiB  kworker/u4:0 (13)
+                 4 KiB  kworker/u4:4 (40)
+                 4 KiB  everything else
+
+    36 KiB  vmalloc
+
+    20 KiB  kernel, page by page
+                20 KiB  allocated by drivers and the kernel
+
+changed pages that are free now, by what held them before
+
+   3.9 MiB  cached files
+               3.9 MiB  shared memory /tmp/data.bin
+
+   1.9 MiB  free
+
+    76 KiB  memory of processes
+                16 KiB  busybox (69) data of busybox
+                12 KiB  busybox (70) anonymous
+                 8 KiB  busybox (65) heap
+                 8 KiB  busybox (69) anonymous
+                 8 KiB  busybox (70) data of busybox
+                 4 KiB  busybox (65) stack
+                 4 KiB  busybox (70) heap
+                 4 KiB  busybox (70) stack
+                12 KiB  everything else
+
+    28 KiB  page tables
+
+files in memory
+before   after     file
+0 KiB    12.5 MiB  shared memory /tmp/upload.tar
+4.0 MiB  0 KiB     shared memory /tmp/data.bin
+
+sockets
+   program       what
++  busybox (73)  listens on [::]:5432
+
+the kernel said, in between
+    [   43.731] clocksource: Long readout interval, skipping watchdog check: cs_nsec: 27643184821 wd_nsec: 27643183770
+    [   43.836] deploy: new build arrived
+

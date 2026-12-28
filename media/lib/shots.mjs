@@ -225,3 +225,106 @@ export function proof() {
     ],
   };
 }
+
+/** A long line of a recording over several rows, broken between words; nothing is left out. */
+function wrap(text, kind = 'text', width = 96) {
+  const lines = [''];
+  for (const word of text.split(' ')) {
+    const last = lines.length - 1;
+    if (lines[last] && lines[last].length + word.length + 1 > width) lines.push(`  ${word}`);
+    else lines[last] = lines[last] ? `${lines[last]} ${word}` : word;
+  }
+  return rows(lines, kind);
+}
+
+/** Every page of a real machine, by who holds it. */
+export function memory() {
+  const r = recording('memory');
+  return {
+    title: 'underglass memory machine.mem',
+    source: `memory kept by run ${r.run}`,
+    rows: [
+      prompt('underglass memory machine.mem'),
+      ...rows(r.from(/^2\.00 GiB of memory/, 3), 'key'),
+      gap(),
+      row(r.line(/cached files$/), 'dim'),
+      ...rows(r.from(/\/usr\/bin\/perl$/, 4)),
+      gap(),
+      row(r.line(/memory of processes$/), 'dim'),
+      row(r.line(/perl \(68\) heap/), 'key'),
+      ...rows(r.from(/root \(1\) anonymous/, 3)),
+    ],
+  };
+}
+
+export function between() {
+  const r = recording('diff');
+  return {
+    title: 'underglass diff before.mem after.mem',
+    source: 'one guest of virtax\'s published kernel under QEMU, saved twice',
+    rows: [
+      prompt('underglass diff before.mem after.mem'),
+      row(r.line(/^In \d+ s /), 'key'),
+      ...wrap(r.line(/^Most of it now holds/)),
+      ...wrap(r.line(/^Started:/)),
+      ...wrap(r.line(/^Ended:/)),
+      row(r.line(/^Newly listening:/), 'key'),
+      row(r.line(/^No longer in memory:/)),
+      gap(),
+      row(r.line(/^the kernel said, in between/), 'dim'),
+      row(r.line(/deploy: new build arrived/)),
+    ],
+  };
+}
+
+export function odd() {
+  const r = recording('odd');
+  return {
+    title: 'underglass odd web1.mem web2.mem web3.mem web4.mem',
+    source: 'four guests of virtax\'s published kernel under QEMU',
+    rows: [
+      prompt('underglass odd web1.mem web2.mem web3.mem web4.mem'),
+      ...rows(r.from(/is not like the other/, 6), 'key'),
+      gap(),
+      row(r.line(/^machine +score/), 'dim'),
+      ...rows(r.lines(/^web\d +\d/)),
+    ],
+  };
+}
+
+export function address() {
+  const r = recording('addr');
+  return {
+    title: 'underglass addr machine.mem 0xffff8a9142a56600 …',
+    source: `memory kept by run ${r.run}`,
+    rows: [
+      prompt(r.line(/^\$ underglass addr/).slice(2).replace(' --words 6', '')),
+      row(r.line(/field thread_info\.flags/), 'key'),
+      ...rows(r.from(/object 6 of its slab, .* 0x0 bytes/, 2), 'dim'),
+      gap(),
+      row(r.line(/field rcu_users/), 'key'),
+      ...rows(r.from(/object 6 of its slab, .* 0xb58 bytes/, 2), 'dim'),
+      gap(),
+      row(r.line(/the kernel stack of perl/)),
+    ],
+  };
+}
+
+export function starved() {
+  const r = recording('oom');
+  return {
+    title: 'underglass crash oom.mem',
+    source: 'a guest of virtax\'s published kernel under QEMU, filled until it died',
+    rows: [
+      prompt('underglass crash oom.mem'),
+      ...rows(r.from(/^The kernel panicked: Out of memory/, 1), 'key'),
+      // The command line is cut where it would not fit.
+      ...wrap(r.line(/^It was running/).replace(/; echo .*\(66\)/, ' … (66)')),
+      ...wrap(r.line(/^At that moment/)),
+      ...wrap(r.line(/^The largest holders/), 'key'),
+      gap(),
+      row(r.line(/^the way there/), 'dim'),
+      ...rows(r.lines(/^ +(out_of_memory|__handle_mm_fault|asm_exc_page_fault)\+/), 'dim'),
+    ],
+  };
+}
